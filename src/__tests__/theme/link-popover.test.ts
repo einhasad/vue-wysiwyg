@@ -1,6 +1,6 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { createEditor } from '../../core/editor.js'
 import type { Editor, Module } from '../../core/types.js'
 import { bold } from '../../modules/bold.js'
@@ -8,8 +8,8 @@ import { history } from '../../modules/history.js'
 import { link } from '../../modules/link.js'
 import { EditorToolbar } from '../../theme/editor-toolbar.js'
 import { LinkPopover } from '../../theme/link-popover.js'
-import { defaultMessages } from '../../theme/messages.js'
-import { dispatch, keyDown, select } from '../core/helpers.js'
+import { defaultMessages, type EditorMessages } from '../../theme/messages.js'
+import { dispatch, keyDown, select, textOf } from '../core/helpers.js'
 
 type Toolbar = VueWrapper<InstanceType<typeof EditorToolbar>>
 
@@ -358,5 +358,43 @@ describe('LinkPopover', () => {
     expect(wrapper.get('label').text()).toBe('Adresse')
     wrapper.findAll('button').at(-1)?.element.click()
     expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('needs only the link labels, so messages without the toolbar keys fit', async () => {
+    expectTypeOf<InstanceType<typeof LinkPopover>['$props']['messages']>().toEqualTypeOf<
+      Pick<
+        EditorMessages,
+        'link' | 'linkUrl' | 'linkApply' | 'linkRemove' | 'linkCancel' | 'linkInvalid'
+      >
+    >()
+    const element = document.body.appendChild(document.createElement('div'))
+    const editor = createEditor({
+      element,
+      content: '<p><a href="https://example.com">abc</a></p>',
+      modules: [link()],
+    })
+    select(textOf(editor, [0, 0, 0]), 1)
+    const messages = {
+      link: 'Verweis',
+      linkUrl: 'Adresse',
+      linkApply: 'Übernehmen',
+      linkRemove: 'Verweis entfernen',
+      linkCancel: 'Abbrechen',
+      linkInvalid: 'Ungültige Adresse',
+    }
+    const wrapper = mount(LinkPopover, { props: { editor, messages }, attachTo: document.body })
+    expect(wrapper.attributes('aria-label')).toBe('Verweis')
+    expect(wrapper.get('label').text()).toBe('Adresse')
+    expect(wrapper.findAll('button').map((button) => button.text())).toEqual([
+      'Übernehmen',
+      'Verweis entfernen',
+      'Abbrechen',
+    ])
+    const input = wrapper.get<HTMLInputElement>('input').element
+    input.value = 'javascript:alert(1)'
+    dispatch(input, 'input')
+    press(input, 'Enter')
+    await nextTick()
+    expect(wrapper.get('[role="alert"]').text()).toBe('Ungültige Adresse')
   })
 })

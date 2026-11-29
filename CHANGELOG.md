@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A toolbar of an editor with the `lists` module shows two more buttons (decrease and increase indent) after an upgrade. To keep the old set, pass `:items="defaultToolbarItems.filter(({ command }) => command !== 'indentList' && command !== 'outdentList')"`.
 - Sizes: the sanitizer support for `lineStyles` is part of core, so every editor grows by about 0.16 kB whether or not it uses `textAlign` (core 5.2 kB to 5.3 kB, core + `starterKit` 9.4 kB to 9.6 kB, `./sanitize` 1.8 kB to 2.0 kB). With the toolbar buttons of this release core + `./vue` + `./theme` is 8.1 kB (was 7.5 kB) and `theme.css` 1.2 kB (was 1.0 kB). The size limits and the documented sizes are updated to the measured numbers.
-- `EditorMessages` has seven more keys: `indentList`, `outdentList`, `clearFormat`, `textAlignLeft`, `textAlignCenter`, `textAlignRight` and `textAlignJustify`. `messages` on `EditorToolbar` is partial, so nothing changes there; an object you typed as a complete `EditorMessages` (for example for `LinkPopover`) needs the new keys, or spread `defaultMessages` into it.
+- `EditorMessages` has seven more keys: `indentList`, `outdentList`, `clearFormat`, `textAlignLeft`, `textAlignCenter`, `textAlignRight` and `textAlignJustify`. `messages` on `EditorToolbar` is partial and `messages` on `LinkPopover` now needs only its six link keys (`link`, `linkUrl`, `linkApply`, `linkRemove`, `linkCancel`, `linkInvalid`), so nothing changes there; only an object you typed as `EditorMessages` needs the new keys, or spread `defaultMessages` into it.
 
 ### Fixed
 

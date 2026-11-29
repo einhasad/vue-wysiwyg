@@ -464,7 +464,8 @@ click listener: call `run` from your own click event, so a command never runs tw
 - The `#icon` slot is not rendered when `#button` is given; draw the icon inside your button.
 
 `LinkPopover` from `./theme` is the link form `EditorToolbar` opens, for use in a toolbar of your own: props `editor`
-and `messages` (a complete `EditorMessages`, such as `defaultMessages`), and a `close` event after apply, remove or
+and `messages` (the link labels `link`, `linkUrl`, `linkApply`, `linkRemove`, `linkCancel` and `linkInvalid` of
+`EditorMessages`, so `defaultMessages` or your own complete messages fit), and a `close` event after apply, remove or
 cancel. Render it while the selection to link is in the editor; it saves that selection when it is created.
 
 ## Accessibility

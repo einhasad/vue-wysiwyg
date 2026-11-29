@@ -23,7 +23,15 @@ export const LinkPopover = defineComponent({
     /** Editor whose selection gets the link */
     editor: { type: Object as PropType<Editor>, required: true },
     /** Labels of the popover */
-    messages: { type: Object as PropType<EditorMessages>, required: true },
+    messages: {
+      type: Object as PropType<
+        Pick<
+          EditorMessages,
+          'link' | 'linkUrl' | 'linkApply' | 'linkRemove' | 'linkCancel' | 'linkInvalid'
+        >
+      >,
+      required: true,
+    },
   },
   emits,
   setup(props, { emit }) {
