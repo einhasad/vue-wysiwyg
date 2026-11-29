@@ -84,6 +84,46 @@ describe('WysiwygEditor', () => {
     expect(editorOf(wrapper).getValue()).toBe('')
   })
 
+  it('treats a null modelValue as empty without a prop warning', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const wrapper = await mountEditor({ modelValue: null, name: 'body' })
+    expect(editorOf(wrapper).getValue()).toBe('')
+    expect((wrapper.get('input').element as HTMLInputElement).value).toBe('')
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    expect(warn).not.toHaveBeenCalled()
+    expectTypeOf<Props['modelValue']>().toEqualTypeOf<string | null | undefined>()
+    warn.mockRestore()
+  })
+
+  it('emits nothing for a null modelValue while the editor stays empty', async () => {
+    const wrapper = await mountEditor({ modelValue: null })
+    dispatch(rootOf(wrapper), 'input')
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+
+  it('emits the typed value as a string for a null modelValue', async () => {
+    const wrapper = await mountEditor({ modelValue: null })
+    const root = rootOf(wrapper)
+    const text = document.createTextNode('')
+    ;(root.firstChild as Element).replaceChildren(text)
+    typeInto(root, text, 'a')
+    expect(wrapper.emitted('update:modelValue')).toEqual([['<p>a</p>']])
+  })
+
+  it('clears the editor when the model becomes null and fills it again from null', async () => {
+    const wrapper = await mountEditor({ modelValue: '<p>a</p>' })
+    const setValue = vi.spyOn(editorOf(wrapper), 'setValue')
+    await wrapper.setProps({ modelValue: null })
+    expect(editorOf(wrapper).getValue()).toBe('')
+    expect(setValue).toHaveBeenCalledExactlyOnceWith('')
+    await wrapper.setProps({ modelValue: '' })
+    expect(setValue).toHaveBeenCalledOnce()
+    await wrapper.setProps({ modelValue: null })
+    await wrapper.setProps({ modelValue: '<p>b</p>' })
+    expect(rootOf(wrapper).innerHTML).toBe('<p>b</p>')
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+
   it('emits update:modelValue with the editor value on input', async () => {
     const wrapper = await mountEditor({ modelValue: '<p>a</p>' })
     const root = rootOf(wrapper)

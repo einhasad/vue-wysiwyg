@@ -27,8 +27,8 @@ const DEFAULT_LABEL = 'Rich text editor'
 export const WysiwygEditor = defineComponent({
   name: 'WysiwygEditor',
   props: {
-    /** Value in the editor format, '' when empty */
-    modelValue: { type: String, default: '' },
+    /** Value in the editor format, '' when empty; null is read as '' */
+    modelValue: { type: String as PropType<string | null>, default: '' },
     /** Feature modules, read once on mount */
     modules: { type: Array as PropType<readonly Module[]>, default: undefined },
     /** Value format, HTML when unset, read once on mount */
@@ -52,7 +52,7 @@ export const WysiwygEditor = defineComponent({
     let applyingModel = false
     const editor = useEditor({
       get content() {
-        return props.modelValue
+        return props.modelValue ?? ''
       },
       get modules() {
         return props.modules
@@ -76,7 +76,7 @@ export const WysiwygEditor = defineComponent({
       value.value = current.getValue()
       current.on('update', () => {
         value.value = current.getValue()
-        if (!applyingModel && value.value !== props.modelValue) {
+        if (!applyingModel && value.value !== (props.modelValue ?? '')) {
           emit('update:modelValue', value.value)
         }
       })
@@ -89,7 +89,7 @@ export const WysiwygEditor = defineComponent({
     })
 
     watch(
-      () => props.modelValue,
+      () => props.modelValue ?? '',
       (modelValue) => {
         if (editor.value && modelValue !== editor.value.getValue()) {
           applyingModel = true

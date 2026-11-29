@@ -68,7 +68,8 @@ const modules = starterKit({
 </template>
 ```
 
-`WysiwygEditor` props: `v-model` (string, `''` when empty), `modules`, `format` and `sanitizer` (read once on mount),
+`WysiwygEditor` props: `v-model` (string, `''` when empty; `null` is accepted and read as `''`, the emitted value is
+always a string), `modules`, `format` and `sanitizer` (read once on mount),
 `readonly`, `label` (the accessible name; an empty string falls back to "Rich text editor"), `labelledby` (the id of
 the element that names the editor; wins over `label`) and `name` (renders a hidden input for native form posts). It
 emits `focus` and `blur` and exposes `editor`.
