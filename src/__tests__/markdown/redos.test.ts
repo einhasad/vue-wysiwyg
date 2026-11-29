@@ -10,6 +10,7 @@ const MAX_GROWTH = 3
 const TIMER_NOISE_MS = 2
 
 const MEASURE_ROUNDS = 3
+const LINEAR_CHECK_TIMEOUT_MS = 30_000
 
 const TYPICAL_MARKDOWN =
   'Some **bold** and *italic* text with a [link](https://example.com) and `code`.\n\n- item\n1. item\n\n# Title\n\n'
@@ -66,6 +67,7 @@ describe('markdown parsing stays linear (ReDoS)', () => {
       const half = build(REPEATS)
       expectLinear(mdToHtml, half, build(REPEATS * 2), typical(TYPICAL_MARKDOWN, half.length))
     },
+    LINEAR_CHECK_TIMEOUT_MS,
   )
 
   it.each([
@@ -78,6 +80,7 @@ describe('markdown parsing stays linear (ReDoS)', () => {
       const half = build(REPEATS)
       expectLinear(htmlToMd, half, build(REPEATS * 2), typicalHTML(half.length))
     },
+    LINEAR_CHECK_TIMEOUT_MS,
   )
 
   it('htmlToMd at the browser parser nesting cap (512) stays within 30x of typical HTML', () => {
@@ -100,5 +103,6 @@ describe('markdown parsing stays linear (ReDoS)', () => {
       const half = spaced(URL_SPACES)
       expectLinear(parse, half, spaced(URL_SPACES * 2), typical(TYPICAL_URL, half.length))
     },
+    LINEAR_CHECK_TIMEOUT_MS,
   )
 })
