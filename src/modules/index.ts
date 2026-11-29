@@ -22,6 +22,7 @@ export {
 } from './character-count.js'
 export { clearFormat, type ClearFormatOptions } from './clear-format.js'
 export { markdownShortcuts } from './markdown-shortcuts.js'
+export { textAlign, type TextAlignment } from './text-align.js'
 
 export interface StarterKitOptions {
   readonly bold?: false

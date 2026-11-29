@@ -49,6 +49,10 @@ export const isLineActive = (editor: Editor, test: (line: Element) => boolean): 
 
 export const retag = (element: Element, tag: string): Element => {
   const copy = element.ownerDocument.createElement(tag)
+  const style = element.getAttribute('style')
+  if (style) {
+    copy.setAttribute('style', style)
+  }
   copy.append(...element.childNodes)
   element.replaceWith(copy)
   return copy

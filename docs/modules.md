@@ -32,7 +32,7 @@ General rules:
 - The editor root is a `role="textbox"` named by `label` (`createEditor`) or by `label`/`labelledby`
   (`<WysiwygEditor>`); without either it is named `Rich text editor`, so it is never an unnamed textbox.
 - Sizes are size-limit measurements (esbuild, minified, gzip) of `createEditor` plus the module. Core alone is about
-  5 kB (5.2 kB).
+  5 kB (5.3 kB).
 
 ## starterKit
 
@@ -51,7 +51,7 @@ export const modules = starterKit({
 })
 ```
 
-Size: core + `starterKit()` 9.4 kB.
+Size: core + `starterKit()` 9.6 kB.
 
 ## bold, italic, underline
 
@@ -67,8 +67,8 @@ Size: core + `starterKit()` 9.4 kB.
   Enter left inside bold) types outside it. Stored marks are dropped when the caret moves. `isActive` is true when the
   caret, or all selected text, is inside the mark, or when the mark is stored for the caret.
 - `b` and `i` in pasted or loaded HTML become `strong` and `em`.
-- Size: core + `bold` 6.1 kB. The marks helper is shared, so `italic` next to `bold` adds about 0.02 kB; core +
-  `underline` alone is 6.1 kB.
+- Size: core + `bold` 6.3 kB. The marks helper is shared, so `italic` next to `bold` adds about 0.02 kB; core +
+  `underline` alone is 6.3 kB.
 
 ## heading
 
@@ -89,7 +89,7 @@ export const headings = heading({ levels: [2, 3] })
 - `editor.isActive('heading', 2)` is true when the selected lines are `h2`.
 - Keys: `Mod-Alt-1` to `Mod-Alt-6` (allowed levels only).
 - Pasted or loaded headings of a level outside `levels` become paragraphs.
-- Size: core + `heading` 5.7 kB.
+- Size: core + `heading` 5.9 kB.
 
 ## lists
 
@@ -107,7 +107,7 @@ export const headings = heading({ levels: [2, 3] })
   outdented (outside a list), Tab keeps its native behavior and moves the focus, so a list is never a keyboard trap.
 - Enter in an empty item leaves the list (or one nesting level). Backspace at the start of the first item lifts it out
   of the list.
-- Size: core + `lists` 6.4 kB.
+- Size: core + `lists` 6.5 kB.
 
 ## link
 
@@ -145,7 +145,7 @@ export const links = link({
   URL on a caret inside it gives it that `href`; with `null` it is unwrapped.
 - Keys: `Mod-k` calls `onShortcut`. `EditorToolbar` from `./theme` handles `Mod-k` itself and opens its link popover.
 - The browser `insertLink` input type is routed to the `link` command.
-- Size: core + `link` 6.1 kB.
+- Size: core + `link` 6.3 kB.
 
 ## history
 
@@ -172,7 +172,7 @@ export const undoRedo = history({ depth: 100, groupDelay: 500 })
 - Undo and redo emit `update` once, like any other command.
 - Undo and redo are disabled while an IME composition is in progress.
 - Without this module, `undo` and `redo` do nothing.
-- Size: core + `history` 5.6 kB.
+- Size: core + `history` 5.8 kB.
 
 ## paste
 
@@ -187,7 +187,7 @@ export const undoRedo = history({ depth: 100, groupDelay: 500 })
 - Plain text with blank lines becomes paragraphs, with single line breaks as `br`.
 - `Mod-Shift-v` pastes plain text only.
 - A pasted or dropped `text/uri-list` without `text/html` becomes a link through `safeUrl`, when `link` is used.
-- Size: core + `paste` 6.2 kB.
+- Size: core + `paste` 6.3 kB.
 
 ## placeholder
 
@@ -207,7 +207,7 @@ export const hint = placeholder({ text: 'Write something', emptyClass: 'is-empty
   empty heading the theme draws it at the heading's font size.
 - The class is removed while an IME composition runs and checked again when it ends.
 - No commands or keys.
-- Size: core + `placeholder` 5.3 kB.
+- Size: core + `placeholder` 5.5 kB.
 
 ## characterCount
 
@@ -236,7 +236,7 @@ editor.on('update', () => {
   composition and the composition leaves no undo step.
 - Without `limit` it only counts.
 - No commands or keys.
-- Size: core + `characterCount` 5.7 kB.
+- Size: core + `characterCount` 5.9 kB.
 
 ## clearFormat
 
@@ -257,11 +257,42 @@ Not part of `starterKit`.
   text outside the selection keeps it. The selection stays on the same text.
 - Tags listed in `keep` are not removed. Links are kept by default; `clearFormat({ keep: [] })` removes them too, and
   `clearFormat({ keep: ['a', 'strong'] })` also keeps bold.
-- Blocks are not changed: a heading stays a heading and a list stays a list.
+- Blocks are not changed: a heading stays a heading, a list stays a list, and an alignment set by `textAlign` stays.
 - It is enabled for a selection of text and disabled at a collapsed caret; `exec` returns `false` when the selection
   has nothing to remove, and then nothing changes and no `update` is emitted. One command is one undo step.
 - No keys. `EditorToolbar` shows a "Clear formatting" button after the marks.
-- Size: core + `clearFormat` 5.7 kB.
+- Size: core + `clearFormat` 5.9 kB.
+
+## textAlign
+
+```ts
+import { starterKit, textAlign } from '@einhasad-vue/vue-wysiwyg/modules'
+
+export const modules = [...starterKit(), textAlign()]
+```
+
+Not part of `starterKit`. No options.
+
+- Command `textAlign` with `'left'`, `'center'`, `'right'` or `'justify'`: `editor.exec('textAlign', 'center')` aligns
+  every selected paragraph, heading and list item. Running it again when all of them already have that alignment
+  removes it. Any other argument is rejected and `exec` returns `false`. `editor.isActive('textAlign', 'center')` tells
+  whether every selected line is centered; a line without an explicit alignment is not "left".
+- The alignment is stored as a `style` attribute with one fixed spelling: `<p style="text-align:center">`. The schema
+  allows only these four declarations on blocks and list items, so `style="text-align: center; color: red"` from old
+  content or a paste is rewritten to `style="text-align:center"`, and any other style is dropped. Content written by an
+  editor that used TinyMCE-style alignment keeps it: `<p style="text-align:left">` loads byte-identical.
+- Without the module nothing changes: every `style` attribute is dropped as before, and content saved without
+  alignment loads byte-identical with or without the module.
+- Use the same modules for `createSchema(modules)` where you render the stored HTML, or the alignment is removed there.
+  A Content Security Policy without `'unsafe-inline'` for style attributes blocks inline alignment, in the editor and
+  on the page that renders the HTML.
+- A heading or list command keeps the alignment of the block it changes. `clearFormat` does not remove it. Enter in an
+  aligned paragraph or list item makes the next one with the same alignment; the paragraph that Enter starts after a
+  heading has none.
+- With `markdownFormat` the alignment is shown in the editor but is not part of the Markdown value.
+- No keys. `EditorToolbar` shows four buttons after the indent buttons; `theme.css` draws their icons, also in
+  forced-colors mode.
+- Size: core + `textAlign` 5.8 kB.
 
 ## markdownShortcuts
 
@@ -286,7 +317,7 @@ shortcut works only when the matching module is used.
 | `*text*`       | italic text | `italic` |
 
 The marker characters are removed. Text typed right after an applied mark continues outside the mark. Undo
-(`history`) reverts a shortcut. Size: core + `markdownShortcuts` 5.8 kB.
+(`history`) reverts a shortcut. Size: core + `markdownShortcuts` 6.0 kB.
 
 ## Writing a module
 
@@ -330,6 +361,11 @@ editor.exec('insertDate')
 A module can also:
 
 - contribute schema tags: `schema: { tags: { s: { kind: 'inline', attrs: [] } } }`;
+- allow CSS keyword declarations on every block and list item:
+  `schema: { lineStyles: { direction: ['ltr', 'rtl'] } }`. The sanitizer then keeps `style="direction:rtl"` on `p`,
+  headings and `li`, written in exactly that form, and nothing else of the `style` attribute. Property names and
+  values must be lower-case keywords (letters and hyphens), so a URL, a function, a length or a colour cannot be
+  allowed; the merged rules are `editor.schema.lineStyles`;
 - handle `onBeforeInput` and `onKeyDown`, returning `true` when it handled the event;
 - change pasted content before it is sanitized with `transformPastedHTML` and `transformPastedText`;
 - add listeners in `setup(editor)` and return a cleanup function.
@@ -337,7 +373,8 @@ A module can also:
 Change the DOM only inside `editor.transact(fn)` or a command, so normalization, history and the `update` event run.
 A change made outside them through `editor.setHTML(html)` counts as an outside change and clears the undo history; use
 `editor.setHTML(html, { history: true })` to record it. Tag and attribute names are validated: event handlers,
-`style`, `srcdoc`, `srcset` and `formaction` cannot be allowed.
+`style`, `srcdoc`, `srcset` and `formaction` cannot be allowed as attributes; a style is allowed only through
+`lineStyles`.
 
 Schema rules:
 

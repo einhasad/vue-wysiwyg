@@ -6,7 +6,7 @@
       "dist/index.js": "{ createEditor }",
       "dist/modules/link.js": "{ link }"
     },
-    "limit": "6180 B"
+    "limit": "6320 B"
   },
   {
     "name": "core + paste",
@@ -15,6 +15,6 @@
       "dist/index.js": "{ createEditor }",
       "dist/modules/paste.js": "{ paste }"
     },
-    "limit": "6220 B"
+    "limit": "6360 B"
   }
 ]

@@ -24,6 +24,27 @@ export function shallowCopy(
   for (const [attribute, value] of Object.entries(rule.fixedAttrs ?? {})) {
     copy.setAttribute(attribute, value)
   }
+  if (schema.lineStyles && /block|item/.test(rule.kind)) {
+    const declared = (source.getAttribute('style') ?? '')
+      .toLowerCase()
+      .split(';')
+      .map((declaration) =>
+        declaration
+          .split(':')
+          .map((part) => part.trim())
+          .join(':'),
+      )
+    const style = Object.entries(schema.lineStyles)
+      .flatMap(([property, values]) =>
+        declared
+          .filter((declaration) => values.some((value) => declaration === `${property}:${value}`))
+          .slice(-1),
+      )
+      .join(';')
+    if (style) {
+      copy.setAttribute('style', style)
+    }
+  }
   return copy
 }
 

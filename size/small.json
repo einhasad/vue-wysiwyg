@@ -6,7 +6,7 @@
       "dist/index.js": "{ createEditor }",
       "dist/modules/underline.js": "{ underline }"
     },
-    "limit": "6170 B"
+    "limit": "6300 B"
   },
   {
     "name": "core + placeholder",
@@ -15,7 +15,7 @@
       "dist/index.js": "{ createEditor }",
       "dist/modules/placeholder.js": "{ placeholder }"
     },
-    "limit": "5360 B"
+    "limit": "5510 B"
   },
   {
     "name": "core + characterCount",
@@ -24,7 +24,7 @@
       "dist/index.js": "{ createEditor }",
       "dist/modules/character-count.js": "{ characterCount }"
     },
-    "limit": "5740 B"
+    "limit": "5880 B"
   },
   {
     "name": "core + clearFormat",
@@ -33,6 +33,15 @@
       "dist/index.js": "{ createEditor }",
       "dist/modules/clear-format.js": "{ clearFormat }"
     },
-    "limit": "5730 B"
+    "limit": "5880 B"
+  },
+  {
+    "name": "core + textAlign",
+    "path": ["dist/index.js", "dist/modules/text-align.js"],
+    "import": {
+      "dist/index.js": "{ createEditor }",
+      "dist/modules/text-align.js": "{ textAlign }"
+    },
+    "limit": "5810 B"
   }
 ]

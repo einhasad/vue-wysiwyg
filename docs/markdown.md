@@ -90,6 +90,7 @@ Emphasis follows the CommonMark flanking rules. `_` does not work inside words (
 | `br` inside a heading                                                                  | a space                                                       |
 | Several spaces, tabs, newlines and `&nbsp;`                                            | one space                                                     |
 | Empty paragraphs                                                                       | removed                                                       |
+| Text alignment of the `textAlign` module (`style="text-align:center"`)                 | dropped: Markdown has no alignment                            |
 | `strong` around `em` (`<strong><em>a</em></strong>`)                                   | `***a***`, which parses back as `<em><strong>a</strong></em>` |
 | Emphasis that ends in punctuation and is followed by a letter (`<strong>a.</strong>b`) | `**a.**b`, which CommonMark reads as literal asterisks        |
 | Two adjacent lists of the same type                                                    | one list after the round trip                                 |

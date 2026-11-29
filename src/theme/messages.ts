@@ -9,6 +9,10 @@ export interface EditorMessages {
   readonly orderedList: string
   readonly indentList: string
   readonly outdentList: string
+  readonly textAlignLeft: string
+  readonly textAlignCenter: string
+  readonly textAlignRight: string
+  readonly textAlignJustify: string
   readonly link: string
   readonly undo: string
   readonly redo: string
@@ -30,6 +34,10 @@ export const defaultMessages: EditorMessages = {
   orderedList: 'Numbered list',
   indentList: 'Increase indent',
   outdentList: 'Decrease indent',
+  textAlignLeft: 'Align left',
+  textAlignCenter: 'Align center',
+  textAlignRight: 'Align right',
+  textAlignJustify: 'Justify',
   link: 'Link',
   undo: 'Undo',
   redo: 'Redo',

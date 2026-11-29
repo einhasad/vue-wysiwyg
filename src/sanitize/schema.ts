@@ -45,6 +45,7 @@ export function createSchema(modules: readonly Module[] = [], options: SchemaOpt
     ['br', { kind: 'void', attrs: [] }],
   ])
   const rename = new Map([['div', 'p']])
+  let lineStyles: Record<string, readonly string[]> | undefined
   for (const { schema } of modules) {
     const contributed = Object.entries(schema?.tags ?? {})
     const renamed = Object.entries(schema?.rename ?? {})
@@ -75,6 +76,10 @@ export function createSchema(modules: readonly Module[] = [], options: SchemaOpt
     for (const [from, to] of renamed) {
       rename.set(from, to)
     }
+    for (const [property, values] of Object.entries(schema?.lineStyles ?? {})) {
+      assertSafeNames([property, ...values], /^[a-z][a-z-]*$/)
+      lineStyles = { ...lineStyles, [property]: [...(lineStyles?.[property] ?? []), ...values] }
+    }
   }
   for (const name of BLOCK_CONTAINERS) {
     if (!tags.has(name) && !rename.has(name)) {
@@ -84,6 +89,7 @@ export function createSchema(modules: readonly Module[] = [], options: SchemaOpt
   return {
     tags,
     rename,
+    lineStyles,
     urlSchemes: (options.urlSchemes ?? DEFAULT_URL_SCHEMES).filter(
       (scheme) => !/^(javascript|vbscript|data)$/i.test(scheme),
     ),

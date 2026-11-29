@@ -53,6 +53,10 @@ export const defaultToolbarItems: readonly ToolbarItem[] = [
   { command: 'orderedList', glyph: '1.' },
   { command: 'outdentList', glyph: '⇤' },
   { command: 'indentList', glyph: '⇥' },
+  { command: 'textAlign', glyph: 'L', arg: 'left' },
+  { command: 'textAlign', glyph: 'C', arg: 'center' },
+  { command: 'textAlign', glyph: 'R', arg: 'right' },
+  { command: 'textAlign', glyph: 'J', arg: 'justify' },
   { command: 'link', glyph: '↗' },
   { command: 'undo', glyph: '↶' },
   { command: 'redo', glyph: '↷' },
@@ -203,11 +207,14 @@ export const EditorToolbar = defineComponent({
               onKeydown,
             },
             items.value.map((item, index) => {
+              const messages = labels.value as Partial<Record<string, string>>
+              const argument = argOf(item)
               const label =
                 item.label ??
-                (
-                  (labels.value as Partial<Record<string, string>>)[item.command] ?? item.command
-                ).replace('{level}', String(argOf(item)))
+                (typeof argument === 'string'
+                  ? messages[item.command + argument.charAt(0).toUpperCase() + argument.slice(1)]
+                  : undefined) ??
+                (messages[item.command] ?? item.command).replace('{level}', String(argument))
               const pressed = state.value?.[index]?.[0]
               const disabled = !state.value?.[index]?.[1]
               const named = {

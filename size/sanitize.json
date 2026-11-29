@@ -3,6 +3,6 @@
     "name": "sanitize",
     "path": "dist/sanitize/index.js",
     "import": "{ sanitize }",
-    "limit": "1820 B"
+    "limit": "1970 B"
   }
 ]

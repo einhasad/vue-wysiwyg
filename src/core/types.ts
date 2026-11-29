@@ -7,9 +7,12 @@ export interface TagRule {
   readonly fixedAttrs?: Readonly<Record<string, string>>
 }
 
+export type StyleRules = Readonly<Record<string, readonly string[]>>
+
 export interface SchemaContribution {
   readonly tags?: Readonly<Record<string, TagRule>>
   readonly rename?: Readonly<Record<string, string>>
+  readonly lineStyles?: StyleRules
 }
 
 export interface UrlPolicy {
@@ -20,6 +23,7 @@ export interface UrlPolicy {
 export interface Schema extends UrlPolicy {
   readonly tags: ReadonlyMap<string, TagRule>
   readonly rename: ReadonlyMap<string, string>
+  readonly lineStyles?: StyleRules
 }
 
 export interface SchemaOptions {

@@ -3,12 +3,12 @@
     "name": "core",
     "path": "dist/index.js",
     "import": "{ createEditor }",
-    "limit": "5210 B"
+    "limit": "5350 B"
   },
   {
     "name": "normalize",
     "path": "dist/normalize/index.js",
     "import": "{ normalizeHTML, isEmptyHTML }",
-    "limit": "2660 B"
+    "limit": "2820 B"
   }
 ]

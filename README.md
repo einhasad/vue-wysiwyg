@@ -10,7 +10,7 @@ Tiny, modular, XSS-safe WYSIWYG editor for Vue 3 with a headless core and Markdo
 
 ## Why
 
-- **Small**: the headless core is about 5 kB gzipped (5.2 kB), a typical editor (core + `starterKit`) is 9.4 kB,
+- **Small**: the headless core is about 5 kB gzipped (5.3 kB), a typical editor (core + `starterKit`) is 9.6 kB,
   and modules you do not import cost 0 bytes. Every size is gated in CI.
 - **Safe**: all HTML that reaches the live editor DOM (initial content, `setHTML`, paste, drop, undo) goes through an
   allow-list sanitizer that rebuilds fresh nodes. Every link passes one URL policy.
@@ -155,31 +155,32 @@ Import from the `@einhasad-vue/vue-wysiwyg/modules` barrel or one file at a time
 `starterKit(options)` returns the first nine modules below. Pass `false` to leave one out, or the module options:
 `starterKit({ underline: false, link: { target: '_blank' } })`.
 
-| Module                           | Commands and keys                                                                 | Core + module, gzip     |
-| -------------------------------- | --------------------------------------------------------------------------------- | ----------------------- |
-| `bold()`                         | `bold`, `Mod-b`                                                                   | 6.1 kB                  |
-| `italic()`                       | `italic`, `Mod-i`                                                                 | +0.02 kB next to `bold` |
-| `underline()`                    | `underline`, `Mod-u`                                                              | 6.1 kB                  |
-| `heading({ levels })`            | `heading` (level 1-6), `Mod-Alt-1` to `Mod-Alt-6`                                 | 5.7 kB                  |
-| `lists({ types })`               | `bulletList`, `orderedList`, `indentList`, `outdentList`, `Tab`, `Shift-Tab`      | 6.4 kB                  |
-| `link({ target, onShortcut })`   | `link` (a URL, or `null` to remove), `Mod-k`                                      | 6.1 kB                  |
-| `history({ depth, groupDelay })` | `undo`, `redo`, `Mod-z`, `Mod-Shift-z`, `Mod-y`                                   | 5.6 kB                  |
-| `paste()`                        | Word and Google Docs cleanup, `Mod-Shift-v` plain paste, URL to link              | 6.2 kB                  |
-| `placeholder({ text })`          | `data-placeholder`, `aria-placeholder`, `is-empty` class                          | 5.3 kB                  |
-| `characterCount({ limit })`      | `count()`, `words()`; blocks typing and truncates paste over `limit`              | 5.7 kB                  |
-| `markdownShortcuts()`            | `# `, `- `, `1. `, `**bold**`, `*italic*` while typing                            | 5.8 kB                  |
-| `clearFormat({ keep })`          | `clearFormat`: removes bold, italic, underline and other marks from the selection | 5.7 kB                  |
+| Module                           | Commands and keys                                                                        | Core + module, gzip     |
+| -------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------- |
+| `bold()`                         | `bold`, `Mod-b`                                                                          | 6.3 kB                  |
+| `italic()`                       | `italic`, `Mod-i`                                                                        | +0.02 kB next to `bold` |
+| `underline()`                    | `underline`, `Mod-u`                                                                     | 6.3 kB                  |
+| `heading({ levels })`            | `heading` (level 1-6), `Mod-Alt-1` to `Mod-Alt-6`                                        | 5.9 kB                  |
+| `lists({ types })`               | `bulletList`, `orderedList`, `indentList`, `outdentList`, `Tab`, `Shift-Tab`             | 6.5 kB                  |
+| `link({ target, onShortcut })`   | `link` (a URL, or `null` to remove), `Mod-k`                                             | 6.3 kB                  |
+| `history({ depth, groupDelay })` | `undo`, `redo`, `Mod-z`, `Mod-Shift-z`, `Mod-y`                                          | 5.8 kB                  |
+| `paste()`                        | Word and Google Docs cleanup, `Mod-Shift-v` plain paste, URL to link                     | 6.3 kB                  |
+| `placeholder({ text })`          | `data-placeholder`, `aria-placeholder`, `is-empty` class                                 | 5.5 kB                  |
+| `characterCount({ limit })`      | `count()`, `words()`; blocks typing and truncates paste over `limit`                     | 5.9 kB                  |
+| `markdownShortcuts()`            | `# `, `- `, `1. `, `**bold**`, `*italic*` while typing                                   | 6.0 kB                  |
+| `clearFormat({ keep })`          | `clearFormat`: removes bold, italic, underline and other marks from the selection        | 5.9 kB                  |
+| `textAlign()`                    | `textAlign` (`'left'`, `'center'`, `'right'` or `'justify'`): aligns the selected blocks | 5.8 kB                  |
 
 | Entry                                | gzip    |
 | ------------------------------------ | ------- |
-| core `createEditor`                  | 5.2 kB  |
-| core + `starterKit()`                | 9.4 kB  |
-| core + `./vue`                       | 5.9 kB  |
-| core + `./vue` + `./theme`           | 7.5 kB  |
-| `theme.css`                          | 1.0 kB  |
-| `./sanitize` `sanitize`              | 1.8 kB  |
+| core `createEditor`                  | 5.3 kB  |
+| core + `starterKit()`                | 9.6 kB  |
+| core + `./vue`                       | 6.1 kB  |
+| core + `./vue` + `./theme`           | 8.1 kB  |
+| `theme.css`                          | 1.2 kB  |
+| `./sanitize` `sanitize`              | 2.0 kB  |
 | `./markdown` `mdToHtml` + `htmlToMd` | 2.4 kB  |
-| everything                           | 14.9 kB |
+| everything                           | 15.9 kB |
 
 Sizes are measured with size-limit (esbuild, minified, gzip, `vue` excluded). Options, commands, keys and behavior of
 every module are in [docs/modules.md](./docs/modules.md), including how to write your own with `defineModule`.
@@ -272,6 +273,11 @@ the same:
   every link; without it a `target` in stored HTML is dropped. A link whose URL `safeUrl` rejects keeps its text and
   its fixed attributes but loses `href` (`<a rel="…">text</a>`); it is not a link, and `theme.css` shows it as plain
   text.
+- **Alignment**: with the `textAlign` module a paragraph, heading or list item can carry
+  `style="text-align:left"`, `center`, `right` or `justify`, always in exactly this form. It is the only `style` the
+  sanitizer keeps, and only with a schema that contains the module (`createSchema([...modules, textAlign()])` or
+  `editor.schema`); without it every `style` attribute is dropped. A Content Security Policy that forbids inline style
+  attributes (`style-src` without `'unsafe-inline'`) also blocks this alignment where you render the HTML.
 - **Empty lines** can keep the mark the caret had (`<p><strong><br></strong></p>`): the editor uses it to keep bold on
   after Enter. It renders as an empty line.
 
@@ -372,13 +378,16 @@ A `ToolbarItem` is `{ command, glyph, level?, arg?, label? }`:
 - `glyph` is the text shown when the `#icon` slot renders nothing.
 - `level` is a heading level; the button is hidden when the `heading` module does not allow that level.
 - `arg` is the argument passed to `exec` and `isActive`; it wins over `level`.
-- `label` is the accessible name and tooltip. Without it the name comes from `messages[command]` (`{level}` is
-  replaced by the argument), and for a command without a message it is the command name.
+- `label` is the accessible name and tooltip. Without it the name comes from `messages`: for an item with a text
+  argument the key is the command followed by the capitalised argument when that message exists (`textAlign` with
+  `arg: 'center'` reads `textAlignCenter`), otherwise `messages[command]` (`{level}` is replaced by the argument). A
+  command without a message is named by the command name.
 
 `defaultToolbarItems` holds, in this order: `bold`, `italic`, `underline`, `clearFormat`, `heading` levels 1 to 6,
-`bulletList`, `orderedList`, `outdentList`, `indentList`, `link`, `undo` and `redo`. The indent buttons come with the
-`lists` module and "Clear formatting" with the `clearFormat` module; they have no pressed state and are disabled when
-they cannot run (the list item at the caret cannot move, or nothing is selected).
+`bulletList`, `orderedList`, `outdentList`, `indentList`, `textAlign` with `arg` `left`, `center`, `right` and
+`justify`, `link`, `undo` and `redo`. The indent buttons come with the `lists` module, "Clear formatting" with the
+`clearFormat` module and the four alignment buttons with the `textAlign` module. Indent and clear formatting have no
+pressed state and are disabled when they cannot run (the list item at the caret cannot move, or nothing is selected).
 
 Icons are replaced through the `#icon` slot, which receives the item.
 
@@ -483,7 +492,7 @@ composing.
 
 | Editor (gzip, typical setup) | Model                  | Sanitizer built in      | Markdown in/out | Vue 3 binding | License      |
 | ---------------------------- | ---------------------- | ----------------------- | --------------- | ------------- | ------------ |
-| **vue-wysiwyg** (9.4 kB)     | DOM + schema normalize | allow-list rebuild, URL | built in        | official      | MIT          |
+| **vue-wysiwyg** (9.6 kB)     | DOM + schema normalize | allow-list rebuild, URL | built in        | official      | MIT          |
 | Tiptap 3 (124 kB)            | ProseMirror document   | schema only             | extension       | official      | MIT          |
 | Lexical (83 kB)              | own editor state       | node types only         | package         | community     | MIT          |
 | Quill 2 (60 kB)              | Delta and blots        | format allow-list       | no              | community     | BSD-3-Clause |

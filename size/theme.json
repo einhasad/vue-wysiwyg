@@ -7,7 +7,7 @@
       "dist/vue/index.js": "{ useEditor, useEditorState, EditorContent, WysiwygEditor }",
       "dist/theme/index.js": "{ EditorToolbar, LinkPopover, defaultMessages }"
     },
-    "limit": "7880 B"
+    "limit": "8170 B"
   },
   {
     "name": "theme.css",

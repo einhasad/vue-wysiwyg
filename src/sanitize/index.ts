@@ -7,6 +7,7 @@ export type {
   Schema,
   SchemaContribution,
   SchemaOptions,
+  StyleRules,
   TagKind,
   TagRule,
   UrlPolicy,

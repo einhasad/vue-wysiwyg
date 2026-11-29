@@ -96,6 +96,21 @@ test('toolbar formatting reaches the Markdown pane', async ({ page }) => {
   await expect(page.getByTestId('markdown-output')).toContainText('**strong words**')
 })
 
+test('the alignment buttons of the full editor write the fixed style into the HTML pane', async ({
+  page,
+}) => {
+  await caretToEndOf(page, 'Full editor')
+  const center = page
+    .getByRole('toolbar', { name: 'Formatting', exact: true })
+    .getByRole('button', { name: 'Align center' })
+  await center.click()
+  await expect(center).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('html-output')).toContainText(
+    '</ul><p style="text-align:center">Read the <a href="https://github.com/einhasad/vue-wysiwyg"',
+  )
+  await expect(page.getByTestId('markdown-output')).not.toContainText('text-align')
+})
+
 test('the XSS sample is pasted without scripts, handlers or unsafe URLs', async ({ page }) => {
   const dialogs: string[] = []
   page.on('dialog', async (dialog) => {

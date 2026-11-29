@@ -95,6 +95,43 @@
   content: attr(data-glyph);
 }
 
+:where(.vw-editor) :where(.vw-button[data-command='textAlign']:empty)::before {
+  display: block;
+  width: 1em;
+  height: 0.75em;
+  margin: auto;
+  background:
+    linear-gradient(currentColor 0 0) 0 0 / 100% 2px,
+    linear-gradient(currentColor 0 0) var(--vw-align, 0) 50% / var(--vw-align-width, 60%) 2px,
+    linear-gradient(currentColor 0 0) 0 100% / 100% 2px;
+  background-repeat: no-repeat;
+  content: '';
+}
+
+@media (forced-colors: active) {
+  :where(.vw-editor) :where(.vw-button[data-command='textAlign']:empty)::before {
+    color: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  :where(.vw-editor)
+    :where(.vw-button[data-command='textAlign'][aria-disabled='true']:empty)::before {
+    color: GrayText;
+  }
+}
+
+:where(.vw-editor) :where(.vw-button[data-arg='center']) {
+  --vw-align: 50%;
+}
+
+:where(.vw-editor) :where(.vw-button[data-arg='right']) {
+  --vw-align: 100%;
+}
+
+:where(.vw-editor) :where(.vw-button[data-arg='justify']) {
+  --vw-align-width: 100%;
+}
+
 :where(.vw-editor) :where(.vw-button[aria-pressed='true']) {
   border-color: var(--vw-accent);
   background: var(--vw-pressed-bg);

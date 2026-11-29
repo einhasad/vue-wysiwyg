@@ -12,6 +12,7 @@ import { lists } from '@einhasad-vue/vue-wysiwyg/modules/lists'
 import { markdownShortcuts } from '@einhasad-vue/vue-wysiwyg/modules/markdown-shortcuts'
 import { paste } from '@einhasad-vue/vue-wysiwyg/modules/paste'
 import { placeholder } from '@einhasad-vue/vue-wysiwyg/modules/placeholder'
+import { textAlign } from '@einhasad-vue/vue-wysiwyg/modules/text-align'
 import { underline } from '@einhasad-vue/vue-wysiwyg/modules/underline'
 import { EditorToolbar } from '@einhasad-vue/vue-wysiwyg/theme'
 import { WysiwygEditor } from '@einhasad-vue/vue-wysiwyg/vue'
@@ -44,6 +45,7 @@ export const FullEditorDemo = defineComponent({
       clearFormat(),
       heading(),
       lists(),
+      textAlign(),
       link(),
       history(),
       paste(),

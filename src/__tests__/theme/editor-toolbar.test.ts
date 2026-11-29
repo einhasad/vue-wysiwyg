@@ -10,6 +10,7 @@ import { history } from '../../modules/history.js'
 import { italic } from '../../modules/italic.js'
 import { link } from '../../modules/link.js'
 import { lists } from '../../modules/lists.js'
+import { textAlign } from '../../modules/text-align.js'
 import { underline } from '../../modules/underline.js'
 import {
   defaultToolbarItems,
@@ -251,6 +252,97 @@ describe('EditorToolbar', () => {
     expect(clear.getAttribute('aria-disabled')).toBe('false')
     clear.click()
     expect(editor.getHTML()).toBe('<p>abcd</p>')
+  })
+
+  describe('text alignment', () => {
+    const alignButtons = (wrapper: Toolbar): HTMLButtonElement[] =>
+      buttons(wrapper).filter((element) => element.dataset['command'] === 'textAlign')
+
+    it('shows no alignment buttons without the textAlign module', () => {
+      const { wrapper } = mountToolbar()
+      expect(alignButtons(wrapper)).toEqual([])
+    })
+
+    it('shows four alignment buttons with the module, after the indent buttons', () => {
+      const { wrapper } = mountToolbar('<p>abc</p>', [...ALL_MODULES(), textAlign()])
+      expect(
+        alignButtons(wrapper).map((element) => [
+          element.getAttribute('aria-label'),
+          element.dataset['arg'],
+          element.dataset['glyph'],
+          element.getAttribute('aria-pressed'),
+        ]),
+      ).toEqual([
+        ['Align left', 'left', 'L', 'false'],
+        ['Align center', 'center', 'C', 'false'],
+        ['Align right', 'right', 'R', 'false'],
+        ['Justify', 'justify', 'J', 'false'],
+      ])
+      const labels = buttons(wrapper).map((element) => element.getAttribute('aria-label'))
+      expect(labels.slice(labels.indexOf('Increase indent'), labels.indexOf('Link') + 1)).toEqual([
+        'Increase indent',
+        'Align left',
+        'Align center',
+        'Align right',
+        'Justify',
+        'Link',
+      ])
+    })
+
+    it('aligns the block at the caret and presses only the active alignment', async () => {
+      const { editor, wrapper } = mountToolbar('<p>abc</p><p style="text-align:right">def</p>', [
+        ...ALL_MODULES(),
+        textAlign(),
+      ])
+      selectText(editor, 1, 1)
+      button(wrapper, 'Align center').click()
+      await nextTick()
+      expect(editor.getHTML()).toBe(
+        '<p style="text-align:center">abc</p><p style="text-align:right">def</p>',
+      )
+      expect(alignButtons(wrapper).map((element) => element.getAttribute('aria-pressed'))).toEqual([
+        'false',
+        'true',
+        'false',
+        'false',
+      ])
+
+      selectText(editor, 1, 1, 1)
+      await selectionChange()
+      expect(alignButtons(wrapper).map((element) => element.getAttribute('aria-pressed'))).toEqual([
+        'false',
+        'false',
+        'true',
+        'false',
+      ])
+      button(wrapper, 'Align right').click()
+      expect(editor.getHTML()).toBe('<p style="text-align:center">abc</p><p>def</p>')
+    })
+
+    it('takes the alignment labels from messages', () => {
+      const { wrapper } = mountToolbar('<p>abc</p>', [textAlign()], {
+        textAlignLeft: 'Linksbündig',
+        textAlignJustify: 'Blocksatz',
+      })
+      expect(buttons(wrapper).map((element) => element.getAttribute('aria-label'))).toEqual([
+        'Linksbündig',
+        'Align center',
+        'Align right',
+        'Blocksatz',
+      ])
+    })
+
+    it('falls back to the command message for an argument without its own message', () => {
+      const element = document.body.appendChild(document.createElement('div'))
+      const editor = createEditor({ element, modules: [bold(), heading({ levels: [2] })] })
+      const wrapper = mount(EditorToolbar, {
+        props: {
+          editor,
+          items: [{ command: 'bold', glyph: 'B', arg: 'loud' }],
+        },
+      })
+      expect(buttons(wrapper).map((button) => button.getAttribute('aria-label'))).toEqual(['Bold'])
+    })
   })
 
   it('shows only bold when the editor has only bold', () => {

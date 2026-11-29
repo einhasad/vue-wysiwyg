@@ -36,6 +36,7 @@ describe('modules barrel', () => {
         'paste',
         'placeholder',
         'starterKit',
+        'textAlign',
         'underline',
       ].sort(),
     )
