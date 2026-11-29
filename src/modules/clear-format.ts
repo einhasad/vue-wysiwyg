@@ -35,12 +35,18 @@ export const clearFormat = ({ keep = ['a'] }: ClearFormatOptions = {}): Module =
     if (!range || range.collapsed) {
       return false
     }
-    const emptyFormats = [...editor.root.querySelectorAll('*')].filter(
-      (element) =>
-        isFormat(editor, element) && !element.textContent && range.intersectsNode(element),
+    const selected = [...editor.root.querySelectorAll('*')].filter((element) =>
+      range.intersectsNode(element),
     )
+    const emptyFormats = (): Element[] =>
+      [...editor.root.querySelectorAll('*')].filter(
+        (element) =>
+          isFormat(editor, element) &&
+          !element.textContent &&
+          selected.some((node) => element.contains(node)),
+      )
     if (
-      !emptyFormats.length &&
+      !emptyFormats().length &&
       !selectedTexts(editor, range).some((text) => formatAround(editor, text))
     ) {
       return false
@@ -51,7 +57,7 @@ export const clearFormat = ({ keep = ['a'] }: ClearFormatOptions = {}): Module =
         liftOut(text, mark)
       }
     }
-    for (const element of emptyFormats) {
+    for (const element of emptyFormats()) {
       element.replaceWith(...element.childNodes)
     }
     const first = texts[0]

@@ -254,7 +254,8 @@ Not part of `starterKit`.
 
 - Command `clearFormat` removes every mark (an inline tag of the schema: `strong`, `em`, `u` and the marks of your own
   modules) from the selected text: `editor.exec('clearFormat')`. A mark that is only partly selected is split, so the
-  text outside the selection keeps it. The selection stays on the same text.
+  text outside the selection keeps it. Line breaks and empty lines in the selection lose their marks too. The
+  selection stays on the same text.
 - Tags listed in `keep` are not removed. Links are kept by default; `clearFormat({ keep: [] })` removes them too, and
   `clearFormat({ keep: ['a', 'strong'] })` also keeps bold.
 - Blocks are not changed: a heading stays a heading, a list stays a list, and an alignment set by `textAlign` stays.

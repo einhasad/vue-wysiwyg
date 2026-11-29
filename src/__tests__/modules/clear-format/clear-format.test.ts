@@ -117,6 +117,21 @@ describe('clearFormat module', () => {
     expect(editor.getHTML()).toBe('<p>a</p><p><br></p><p>b</p>')
   })
 
+  it('removes the mark the lift leaves around a selected line break', () => {
+    const editor = editorWith('<p><strong>a<br>b</strong></p>')
+    selectAll(editor)
+    expect(editor.exec('clearFormat')).toBe(true)
+    expect(editor.getHTML()).toBe('<p>a<br>b</p>')
+  })
+
+  it('removes the mark around a selected line break also when the selection ends in the text', () => {
+    const editor = editorWith('<h2><em>a<br>b<br></em>c</h2>')
+    select(textOf(editor, [0, 0, 0]), 0, textOf(editor, [0, 0, 2]), 1)
+    expect(editor.exec('clearFormat')).toBe(true)
+    expect(editor.getHTML()).toBe('<h2>a<br>b<em><br></em>c</h2>')
+    expect(selectedText()).toBe('ab')
+  })
+
   it('removes the mark of a selected empty line that holds no text', () => {
     const editor = editorWith('<p><strong><br></strong></p>')
     selectAll(editor)
