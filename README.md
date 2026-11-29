@@ -132,6 +132,21 @@ Editor API: `getHTML`/`setHTML(html, { history })`, `getValue`/`setValue(value, 
 undo/redo), `isEmpty`, `textLength` (UTF-16 code units, like `String.length`), `exec(name, arg)`, `can(name)`,
 `isActive(name, arg)`, `transact(fn)`, `selection.save`/`restore`, `setReadonly`, `focus`, `on(event, listener)` (`update`, `selection`, `focus`, `blur`, `keydown`, `beforeChange`, `readonly`,
 `destroy`) and `destroy`. Command names and arguments are typed: `exec('heading', 2)` compiles, `exec('nope')` does not.
+A name held in a variable typed `CommandName` (or any union of names) takes an optional argument typed `CommandArg`,
+so a toolbar of your own needs no cast:
+
+```ts
+import type { CommandArg, CommandName, Editor } from '@einhasad-vue/vue-wysiwyg'
+import '@einhasad-vue/vue-wysiwyg/modules'
+
+interface ToolbarAction {
+  readonly command: CommandName
+  readonly arg?: CommandArg
+}
+
+export const runAction = (editor: Editor, { command, arg }: ToolbarAction): boolean =>
+  editor.exec(command, arg)
+```
 
 ## Modules
 

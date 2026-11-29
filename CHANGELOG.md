@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Types: `editor.exec` accepts a command name held in a variable typed `CommandName` or a union of names (`exec(item.command, item.arg)`, `exec(markName)`) without a cast; the argument is then optional and typed by the commands in the union. One literal name stays strict: `exec('heading')` and `exec('bold', 2)` still do not compile. New exported type `CommandArg<K>` (the argument type of command `K`, of every command by default).
 - `WysiwygEditor`: `modelValue` accepts `string | null`. `null` is read as an empty value (no `?? ''` in the host), a change between `null` and `''` does not reset the editor, and `update:modelValue` still emits a string (`''` when empty).
 
 ### Fixed

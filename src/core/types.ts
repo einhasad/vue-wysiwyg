@@ -42,7 +42,20 @@ export interface Commands {
 
 export type CommandName = keyof Commands
 
-export type CommandArgs<K extends CommandName> = Commands[K] extends undefined ? [] : [Commands[K]]
+export type CommandArg<K extends CommandName = CommandName> = Commands[K]
+
+type IsUnion<Member, Whole = Member> = Member extends unknown
+  ? [Whole] extends [Member]
+    ? false
+    : true
+  : never
+
+export type CommandArgs<K extends CommandName> =
+  IsUnion<K> extends true
+    ? [arg?: CommandArg<K>]
+    : CommandArg<K> extends undefined
+      ? []
+      : [CommandArg<K>]
 
 export interface CommandSpec<A = undefined> {
   run(editor: Editor, arg: A): boolean

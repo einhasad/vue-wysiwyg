@@ -88,7 +88,7 @@ export const EditorToolbar = defineComponent({
         if (command === 'link') {
           linkOpen.value = true
         } else {
-          ;(editor.exec as (name: CommandName, level?: HeadingLevel) => boolean)(command, level)
+          editor.exec(command, level)
         }
       }
     }
