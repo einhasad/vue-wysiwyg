@@ -32,6 +32,9 @@ npm run test:e2e        # Playwright on Chromium, Firefox and WebKit
 While working, run only what you touch: `npx vitest run src/__tests__/modules/lists`,
 `npx playwright test e2e/lists.spec.ts`.
 
+The packaging unit test `src/__tests__/packaging/testing-commonjs.test.ts` rebuilds `dist` and packs it, so do not run
+a second Vitest, `npm run size` or `npm pack` in the same checkout at the same time.
+
 ## Rules
 
 - **Size budgets**: every entry in `size/*.json` is a ceiling. A pull request never raises one to make CI green; if a
