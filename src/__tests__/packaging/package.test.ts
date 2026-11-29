@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import config from '../../../vite.config.js'
+import testingConfig from '../../../vite.testing.config.js'
 
 const readJson = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'))
 
@@ -24,22 +25,29 @@ describe('published package', () => {
     })
   })
 
-  it('exports the testing subpath and builds it', () => {
+  it('exports the testing subpath as an ES module and as CommonJS, and builds both', () => {
     expect(manifest.exports['./testing']).toEqual({
-      types: './dist/testing/index.d.ts',
-      import: './dist/testing/index.js',
+      import: { types: './dist/testing/index.d.ts', default: './dist/testing/index.js' },
+      require: { types: './dist/testing/index.d.cts', default: './dist/testing/index.cjs' },
     })
     const { lib } = config.build ?? {}
     expect(Object.keys((lib ? lib.entry : {}) as Record<string, string>)).toContain('testing/index')
+    expect(testingConfig.build?.lib).toMatchObject({
+      entry: { 'testing/index': expect.stringMatching(/src\/testing\/index\.ts$/) as unknown },
+      formats: ['cjs'],
+    })
   })
 
-  it('lists types first in every conditional export', () => {
-    const conditional = Object.values(manifest.exports).filter(
-      (target) => typeof target === 'object',
-    )
-    expect(conditional.length).toBeGreaterThan(8)
+  it('lists types first in every conditional export and in each of its import and require branches', () => {
+    const pointsToFiles = (target: object): boolean =>
+      Object.values(target).every((value) => typeof value === 'string')
+    const conditional = Object.values(manifest.exports)
+      .filter((target): target is object => typeof target === 'object')
+      .flatMap((target) => (pointsToFiles(target) ? [target] : (Object.values(target) as object[])))
+    expect(conditional.length).toBeGreaterThan(9)
     for (const target of conditional) {
-      expect(Object.keys(target as object)[0]).toBe('types')
+      expect(pointsToFiles(target)).toBe(true)
+      expect(Object.keys(target)[0]).toBe('types')
     }
   })
 

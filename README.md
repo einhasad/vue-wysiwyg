@@ -38,7 +38,8 @@ npm install @einhasad-vue/vue-wysiwyg
 
 `vue` ^3.5 is a peer dependency, needed only by the `./vue` and `./theme` subpaths.
 
-The package is ESM only (Node 20 or newer). The [live demo](https://einhasad.github.io/vue-wysiwyg/)
+The package is ESM only (Node 20 or newer), except the [test helpers](#testing), which also ship as CommonJS. The
+[live demo](https://einhasad.github.io/vue-wysiwyg/)
 runs the current source; the [CDN smoke test](https://einhasad.github.io/vue-wysiwyg/npm.html) loads the published
 package from jsDelivr without a build step (`?v=<version>` picks a version, `latest` by default).
 
@@ -486,9 +487,10 @@ cancel. Render it while the selection to link is in the editor; it saves that se
 ## Testing
 
 `@einhasad-vue/vue-wysiwyg/testing` holds the helpers the library's own tests use. It imports nothing, neither a test
-runner nor Vue, so it works in Vitest or Jest with jsdom or happy-dom and in a real browser. All helpers are tested on
-jsdom and happy-dom, `dispatchPaste` also in Chromium, Firefox and WebKit. It is 0.8 kB and is not part of an app
-bundle.
+runner nor Vue, so it works in Vitest or Jest with jsdom or happy-dom and in a real browser. `import` loads an ES module
+and `require` a CommonJS build with its own types, so Jest and Playwright projects without `"type": "module"` load it
+too. All helpers are tested on jsdom and happy-dom, `dispatchPaste` also in Chromium, Firefox and WebKit. It is 0.8 kB
+and is not part of an app bundle.
 
 | Helper                                                     | What it does                                                                                                                                                          |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

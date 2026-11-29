@@ -64,8 +64,14 @@
       "import": "./dist/theme/index.js"
     },
     "./testing": {
-      "types": "./dist/testing/index.d.ts",
-      "import": "./dist/testing/index.js"
+      "import": {
+        "types": "./dist/testing/index.d.ts",
+        "default": "./dist/testing/index.js"
+      },
+      "require": {
+        "types": "./dist/testing/index.d.cts",
+        "default": "./dist/testing/index.cjs"
+      }
     },
     "./theme.css": "./dist/theme.css",
     "./package.json": "./package.json"
@@ -83,7 +89,7 @@
   },
   "scripts": {
     "dev": "vite --config vite.fixture.config.ts",
-    "build": "vite build",
+    "build": "vite build && vite build --config vite.testing.config.ts",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
