@@ -11,7 +11,7 @@ import {
   type VNodeChild,
 } from 'vue'
 import { keyOf } from '../core/keys.js'
-import type { CommandName, Editor, SelectionPath } from '../core/types.js'
+import type { CommandArg, CommandName, Editor, SelectionPath } from '../core/types.js'
 import type { HeadingLevel } from '../modules/heading.js'
 import { useEditorState } from '../vue/use-editor-state.js'
 import { LinkPopover } from './link-popover.js'
@@ -21,11 +21,15 @@ export interface ToolbarItem {
   readonly command: CommandName
   readonly glyph: string
   readonly level?: HeadingLevel
+  readonly arg?: CommandArg
+  readonly label?: string
 }
 
 const UNPRESSABLE = ['undo', 'redo']
 
-const ITEMS: readonly ToolbarItem[] = [
+const argOf = ({ arg, level }: ToolbarItem): CommandArg => arg ?? level
+
+export const defaultToolbarItems: readonly ToolbarItem[] = [
   { command: 'bold', glyph: 'B' },
   { command: 'italic', glyph: 'I' },
   { command: 'underline', glyph: 'U' },
@@ -48,6 +52,8 @@ export const EditorToolbar = defineComponent({
     editor: { type: Object as PropType<Editor | null>, default: null },
     /** Overrides for the default labels */
     messages: { type: Object as PropType<Partial<EditorMessages>>, default: undefined },
+    /** Buttons and their order, defaultToolbarItems when unset */
+    items: { type: Array as PropType<readonly ToolbarItem[]>, default: undefined },
   },
   slots: Object as SlotsType<{ icon?: ToolbarItem }>,
   setup(props, { slots }) {
@@ -59,7 +65,7 @@ export const EditorToolbar = defineComponent({
     let lastPath: SelectionPath | null = null
 
     const items = computed(() =>
-      ITEMS.filter(
+      (props.items ?? defaultToolbarItems).filter(
         ({ command, level }) =>
           props.editor?.commands.includes(command) &&
           (!level || props.editor.schema.tags.has(`h${String(level)}`)),
@@ -67,9 +73,9 @@ export const EditorToolbar = defineComponent({
     )
 
     const state = useEditorState(toRef(props, 'editor'), (editor) =>
-      items.value.map(({ command, level }) => [
-        UNPRESSABLE.includes(command) ? undefined : editor.isActive(command, level),
-        editor.can(command),
+      items.value.map((item) => [
+        UNPRESSABLE.includes(item.command) ? undefined : editor.isActive(item.command, argOf(item)),
+        editor.can(item.command),
       ]),
     )
 
@@ -80,7 +86,8 @@ export const EditorToolbar = defineComponent({
     }
 
     const run = (editor: Editor, index: number): void => {
-      const { command, level } = items.value[index] as ToolbarItem
+      const item = items.value[index] as ToolbarItem
+      const { command } = item
       if (!editor.selection.range()) {
         editor.selection.restore(lastPath)
       }
@@ -88,7 +95,7 @@ export const EditorToolbar = defineComponent({
         if (command === 'link') {
           linkOpen.value = true
         } else {
-          editor.exec(command, level)
+          editor.exec(command, argOf(item))
         }
       }
     }
@@ -148,6 +155,7 @@ export const EditorToolbar = defineComponent({
 
     return (): VNodeChild => {
       const editor = props.editor
+      const tabStop = Math.min(active.value, items.value.length - 1)
       return (
         editor &&
         h('div', { class: 'vw-toolbar' }, [
@@ -162,16 +170,17 @@ export const EditorToolbar = defineComponent({
               onKeydown,
             },
             items.value.map((item, index) => {
-              const label = labels.value[item.command as keyof EditorMessages].replace(
-                '{level}',
-                String(item.level),
-              )
+              const label =
+                item.label ??
+                (
+                  (labels.value as Partial<Record<string, string>>)[item.command] ?? item.command
+                ).replace('{level}', String(argOf(item)))
               return h(
                 'button',
                 {
                   type: 'button',
                   class: 'vw-button',
-                  tabindex: index === active.value ? 0 : -1,
+                  tabindex: index === tabStop ? 0 : -1,
                   title: label,
                   'aria-label': label,
                   'aria-pressed': state.value?.[index]?.[0],

@@ -10,7 +10,7 @@ import { italic } from '../../modules/italic.js'
 import { link } from '../../modules/link.js'
 import { lists } from '../../modules/lists.js'
 import { underline } from '../../modules/underline.js'
-import { EditorToolbar, type ToolbarItem } from '../../theme/editor-toolbar.js'
+import { defaultToolbarItems, EditorToolbar, type ToolbarItem } from '../../theme/editor-toolbar.js'
 import type { EditorMessages } from '../../theme/messages.js'
 import { dispatch, keyDown, select } from '../core/helpers.js'
 
@@ -142,6 +142,113 @@ describe('EditorToolbar', () => {
       },
     })
     expect(wrapper.findAll('i').map((icon) => icon.text())).toEqual(['bold:B', 'heading2:H2'])
+  })
+
+  describe('items', () => {
+    const mountItems = (
+      items: readonly ToolbarItem[],
+      modules: Module[] = ALL_MODULES(),
+      messages?: Partial<EditorMessages>,
+    ): { editor: Editor; wrapper: Toolbar } => {
+      const element = document.body.appendChild(document.createElement('div'))
+      const editor = createEditor({ element, content: '<p>abc</p>', modules })
+      const wrapper = mount(EditorToolbar, {
+        props: { editor, items, messages },
+        attachTo: document.body,
+      })
+      return { editor, wrapper }
+    }
+    const labelsOf = (wrapper: Toolbar): (string | null)[] =>
+      buttons(wrapper).map((element) => element.getAttribute('aria-label'))
+
+    it('exports the default items the toolbar renders without the prop', () => {
+      const { wrapper } = mountToolbar()
+      const custom = mountItems(defaultToolbarItems)
+      expect(labelsOf(custom.wrapper)).toEqual(labelsOf(wrapper))
+      expect(defaultToolbarItems.slice(0, 3)).toEqual([
+        { command: 'bold', glyph: 'B' },
+        { command: 'italic', glyph: 'I' },
+        { command: 'underline', glyph: 'U' },
+      ])
+    })
+
+    it('renders the given items in their order, only for installed commands', () => {
+      const { wrapper } = mountItems(
+        [
+          { command: 'redo', glyph: '↷' },
+          { command: 'link', glyph: '↗' },
+          { command: 'bold', glyph: 'B' },
+          { command: 'heading', glyph: 'H1', level: 1 },
+        ],
+        [bold(), history(), heading({ levels: [2] })],
+      )
+      expect(labelsOf(wrapper)).toEqual(['Redo', 'Bold'])
+    })
+
+    it('leaves out default items through a filter', () => {
+      const { wrapper } = mountItems(
+        defaultToolbarItems.filter(({ command }) => command !== 'heading' && command !== 'link'),
+      )
+      expect(labelsOf(wrapper)).toEqual([
+        'Bold',
+        'Italic',
+        'Underline',
+        'Bulleted list',
+        'Numbered list',
+        'Undo',
+        'Redo',
+      ])
+    })
+
+    it('passes arg to the command and its pressed state, and names the button by label', async () => {
+      const { editor, wrapper } = mountItems([
+        { command: 'heading', glyph: 'T', arg: 2, label: 'Title' },
+        { command: 'heading', glyph: 'S', arg: 3 },
+      ])
+      expect(labelsOf(wrapper)).toEqual(['Title', 'Heading 3'])
+      expect(button(wrapper, 'Title').title).toBe('Title')
+      selectText(editor, 1, 1)
+      button(wrapper, 'Title').click()
+      await nextTick()
+      expect(editor.getHTML()).toBe('<h2>abc</h2>')
+      expect(button(wrapper, 'Title').getAttribute('aria-pressed')).toBe('true')
+      expect(button(wrapper, 'Heading 3').getAttribute('aria-pressed')).toBe('false')
+    })
+
+    it('prefers label over messages and arg over level', () => {
+      const { editor, wrapper } = mountItems(
+        [
+          { command: 'bold', glyph: 'B', label: 'Strong' },
+          { command: 'heading', glyph: 'H', level: 2, arg: 3 },
+        ],
+        ALL_MODULES(),
+        { bold: 'Fett', heading: 'Ebene {level}' },
+      )
+      expect(labelsOf(wrapper)).toEqual(['Strong', 'Ebene 3'])
+      selectText(editor, 1, 1)
+      button(wrapper, 'Ebene 3').click()
+      expect(editor.getHTML()).toBe('<h3>abc</h3>')
+    })
+
+    it('names a button of a command without a message by the command', () => {
+      const stamp: Module = {
+        name: 'stamp',
+        commands: { stamp: { run: () => true } },
+      }
+      const { wrapper } = mountItems(
+        [{ command: 'stamp' as ToolbarItem['command'], glyph: 'S' }],
+        [stamp],
+      )
+      expect(labelsOf(wrapper)).toEqual(['stamp'])
+    })
+
+    it('keeps one tab stop when the items shrink below the focused button', async () => {
+      const { wrapper } = mountItems(defaultToolbarItems)
+      button(wrapper, 'Redo').focus()
+      await nextTick()
+      await wrapper.setProps({ items: defaultToolbarItems.slice(0, 2) })
+      expect(buttons(wrapper).map((element) => element.tabIndex)).toEqual([-1, 0])
+    })
   })
 
   it('links the toolbar to the editor root id and keeps an existing id', () => {

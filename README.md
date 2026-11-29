@@ -353,8 +353,39 @@ heading the placeholder is drawn at the heading's font size. Long words wrap (`o
 widen the editor.
 
 Dark mode follows `prefers-color-scheme`. `.vw-dark` on the editor, or `.dark` or `[data-theme='dark']` on an
-ancestor, forces it; `.vw-light` opts out of the system dark mode. Toolbar labels come from `defaultMessages` and are
-replaced through the `messages` prop (i18n). Icons are replaced through the `#icon` slot.
+ancestor, forces it; `.vw-light` opts out of the system dark mode.
+
+### Toolbar
+
+`EditorToolbar` from `./theme` renders one button per item, only for commands the editor has. Props:
+
+| Prop       | Type                      | Default               | Purpose                                                   |
+| ---------- | ------------------------- | --------------------- | --------------------------------------------------------- |
+| `editor`   | `Editor \| null`          | `null`                | the editor the buttons act on; nothing renders without it |
+| `messages` | `Partial<EditorMessages>` | `defaultMessages`     | labels (i18n), merged over the defaults                   |
+| `items`    | `readonly ToolbarItem[]`  | `defaultToolbarItems` | the buttons and their order                               |
+
+A `ToolbarItem` is `{ command, glyph, level?, arg?, label? }`:
+
+- `command` is the command the button runs; an item whose command the editor does not have is not rendered.
+- `glyph` is the text shown when the `#icon` slot renders nothing.
+- `level` is a heading level; the button is hidden when the `heading` module does not allow that level.
+- `arg` is the argument passed to `exec` and `isActive`; it wins over `level`.
+- `label` is the accessible name and tooltip. Without it the name comes from `messages[command]` (`{level}` is
+  replaced by the argument), and for a command without a message it is the command name.
+
+Icons are replaced through the `#icon` slot, which receives the item.
+
+```ts
+import { defaultToolbarItems, type ToolbarItem } from '@einhasad-vue/vue-wysiwyg/theme'
+
+export const items: readonly ToolbarItem[] = [
+  ...defaultToolbarItems.filter(({ command }) => command !== 'heading' && command !== 'link'),
+  { command: 'heading', glyph: 'T', arg: 2, label: 'Title' },
+]
+```
+
+Pass them with `<EditorToolbar :editor="editor" :items="items" />`.
 
 `LinkPopover` from `./theme` is the link form `EditorToolbar` opens, for use in a toolbar of your own: props `editor`
 and `messages` (a complete `EditorMessages`, such as `defaultMessages`), and a `close` event after apply, remove or
