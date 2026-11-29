@@ -3,6 +3,7 @@ import type { Editor } from '@einhasad-vue/vue-wysiwyg'
 import { htmlToMd } from '@einhasad-vue/vue-wysiwyg/markdown'
 import { bold } from '@einhasad-vue/vue-wysiwyg/modules/bold'
 import { characterCount } from '@einhasad-vue/vue-wysiwyg/modules/character-count'
+import { clearFormat } from '@einhasad-vue/vue-wysiwyg/modules/clear-format'
 import { heading } from '@einhasad-vue/vue-wysiwyg/modules/heading'
 import { history } from '@einhasad-vue/vue-wysiwyg/modules/history'
 import { italic } from '@einhasad-vue/vue-wysiwyg/modules/italic'
@@ -40,6 +41,7 @@ export const FullEditorDemo = defineComponent({
       bold(),
       italic(),
       underline(),
+      clearFormat(),
       heading(),
       lists(),
       link(),

@@ -35,7 +35,7 @@ export interface ToolbarButtonSlotProps {
   readonly attrs: Readonly<Record<string, unknown>>
 }
 
-const UNPRESSABLE = ['undo', 'redo', 'indentList', 'outdentList']
+const UNPRESSABLE = ['undo', 'redo', 'indentList', 'outdentList', 'clearFormat']
 
 const argOf = ({ arg, level }: ToolbarItem): CommandArg => arg ?? level
 
@@ -43,6 +43,7 @@ export const defaultToolbarItems: readonly ToolbarItem[] = [
   { command: 'bold', glyph: 'B' },
   { command: 'italic', glyph: 'I' },
   { command: 'underline', glyph: 'U' },
+  { command: 'clearFormat', glyph: 'Tx' },
   ...([1, 2, 3, 4, 5, 6] as const).map((level) => ({
     command: 'heading' as const,
     glyph: `H${String(level)}`,

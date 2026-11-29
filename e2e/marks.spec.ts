@@ -73,3 +73,54 @@ for (const { name, key, tag } of [
     })
   })
 }
+
+test.describe('clear formatting', () => {
+  const openWith = async (page: Page, content: string): Promise<void> => {
+    await page.goto(
+      `/e2e/fixture-theme/index.html?modules=bold,italic,link,lists,history,clear-format&content=${encodeURIComponent(content)}`,
+    )
+    await page.waitForSelector('body[data-ready=true]')
+  }
+
+  test('removes the marks of a keyboard selection, keeps the link and undoes in one step', async ({
+    page,
+  }) => {
+    await openWith(
+      page,
+      '<p><strong>Steel <em>bumper</em></strong> and <a href="https://example.com"><em>docs</em></a></p>',
+    )
+    await expect(tool(page, 'Clear formatting')).not.toHaveAttribute('aria-pressed')
+    await editorBox(page).click()
+    await expect(tool(page, 'Clear formatting')).toHaveAttribute('aria-disabled', 'true')
+    await page.keyboard.press('ControlOrMeta+a')
+    await expect(tool(page, 'Clear formatting')).toHaveAttribute('aria-disabled', 'false')
+    await tool(page, 'Clear formatting').click()
+    await expect
+      .poll(async () => html(page))
+      .toBe(
+        '<p>Steel bumper and <a href="https://example.com" rel="noopener noreferrer nofollow">docs</a></p>',
+      )
+    await expect(tool(page, 'Bold')).toHaveAttribute('aria-pressed', 'false')
+    await expect(editorBox(page)).toBeFocused()
+    await page.keyboard.press('ControlOrMeta+z')
+    await expect
+      .poll(async () => html(page))
+      .toBe(
+        '<p><strong>Steel <em>bumper</em></strong> and <a href="https://example.com" rel="noopener noreferrer nofollow"><em>docs</em></a></p>',
+      )
+  })
+
+  test('clears only the selected word inside bold text', async ({ page }) => {
+    await openWith(page, '<p><strong>one two three</strong></p>')
+    await editorBox(page).focus()
+    await page.evaluate(() => {
+      const text = window.editor.root.querySelector('strong')?.firstChild as Text
+      document.getSelection()?.setBaseAndExtent(text, 4, text, 7)
+    })
+    await tool(page, 'Clear formatting').click()
+    await expect
+      .poll(async () => html(page))
+      .toBe('<p><strong>one </strong>two<strong> three</strong></p>')
+    expect(await page.evaluate(() => document.getSelection()?.toString())).toBe('two')
+  })
+})

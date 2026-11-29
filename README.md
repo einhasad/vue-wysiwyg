@@ -17,7 +17,7 @@ Tiny, modular, XSS-safe WYSIWYG editor for Vue 3 with a headless core and Markdo
 - **Native typing**: the DOM is the model. Typing, IME, spellcheck and autocorrect stay with the browser; the editor
   only normalizes the result against a schema. No `document.execCommand`.
 - **Modular**: bold, italic, underline, headings, lists, links, history, paste cleanup, placeholder, character count,
-  Markdown, the Vue binding and the theme are separate imports.
+  clear formatting, Markdown, the Vue binding and the theme are separate imports.
 - **Markdown and HTML**: `v-model` holds HTML or Markdown (CommonMark subset), and `''` when the editor is empty.
 - **MIT**: no API key, no telemetry, no cloud, zero runtime dependencies.
 
@@ -155,19 +155,20 @@ Import from the `@einhasad-vue/vue-wysiwyg/modules` barrel or one file at a time
 `starterKit(options)` returns the first nine modules below. Pass `false` to leave one out, or the module options:
 `starterKit({ underline: false, link: { target: '_blank' } })`.
 
-| Module                           | Commands and keys                                                            | Core + module, gzip     |
-| -------------------------------- | ---------------------------------------------------------------------------- | ----------------------- |
-| `bold()`                         | `bold`, `Mod-b`                                                              | 6.1 kB                  |
-| `italic()`                       | `italic`, `Mod-i`                                                            | +0.02 kB next to `bold` |
-| `underline()`                    | `underline`, `Mod-u`                                                         | 6.1 kB                  |
-| `heading({ levels })`            | `heading` (level 1-6), `Mod-Alt-1` to `Mod-Alt-6`                            | 5.7 kB                  |
-| `lists({ types })`               | `bulletList`, `orderedList`, `indentList`, `outdentList`, `Tab`, `Shift-Tab` | 6.4 kB                  |
-| `link({ target, onShortcut })`   | `link` (a URL, or `null` to remove), `Mod-k`                                 | 6.1 kB                  |
-| `history({ depth, groupDelay })` | `undo`, `redo`, `Mod-z`, `Mod-Shift-z`, `Mod-y`                              | 5.6 kB                  |
-| `paste()`                        | Word and Google Docs cleanup, `Mod-Shift-v` plain paste, URL to link         | 6.2 kB                  |
-| `placeholder({ text })`          | `data-placeholder`, `aria-placeholder`, `is-empty` class                     | 5.3 kB                  |
-| `characterCount({ limit })`      | `count()`, `words()`; blocks typing and truncates paste over `limit`         | 5.7 kB                  |
-| `markdownShortcuts()`            | `# `, `- `, `1. `, `**bold**`, `*italic*` while typing                       | 5.8 kB                  |
+| Module                           | Commands and keys                                                                 | Core + module, gzip     |
+| -------------------------------- | --------------------------------------------------------------------------------- | ----------------------- |
+| `bold()`                         | `bold`, `Mod-b`                                                                   | 6.1 kB                  |
+| `italic()`                       | `italic`, `Mod-i`                                                                 | +0.02 kB next to `bold` |
+| `underline()`                    | `underline`, `Mod-u`                                                              | 6.1 kB                  |
+| `heading({ levels })`            | `heading` (level 1-6), `Mod-Alt-1` to `Mod-Alt-6`                                 | 5.7 kB                  |
+| `lists({ types })`               | `bulletList`, `orderedList`, `indentList`, `outdentList`, `Tab`, `Shift-Tab`      | 6.4 kB                  |
+| `link({ target, onShortcut })`   | `link` (a URL, or `null` to remove), `Mod-k`                                      | 6.1 kB                  |
+| `history({ depth, groupDelay })` | `undo`, `redo`, `Mod-z`, `Mod-Shift-z`, `Mod-y`                                   | 5.6 kB                  |
+| `paste()`                        | Word and Google Docs cleanup, `Mod-Shift-v` plain paste, URL to link              | 6.2 kB                  |
+| `placeholder({ text })`          | `data-placeholder`, `aria-placeholder`, `is-empty` class                          | 5.3 kB                  |
+| `characterCount({ limit })`      | `count()`, `words()`; blocks typing and truncates paste over `limit`              | 5.7 kB                  |
+| `markdownShortcuts()`            | `# `, `- `, `1. `, `**bold**`, `*italic*` while typing                            | 5.8 kB                  |
+| `clearFormat({ keep })`          | `clearFormat`: removes bold, italic, underline and other marks from the selection | 5.7 kB                  |
 
 | Entry                                | gzip    |
 | ------------------------------------ | ------- |
@@ -374,9 +375,10 @@ A `ToolbarItem` is `{ command, glyph, level?, arg?, label? }`:
 - `label` is the accessible name and tooltip. Without it the name comes from `messages[command]` (`{level}` is
   replaced by the argument), and for a command without a message it is the command name.
 
-`defaultToolbarItems` holds, in this order: `bold`, `italic`, `underline`, `heading` levels 1 to 6, `bulletList`,
-`orderedList`, `outdentList`, `indentList`, `link`, `undo` and `redo`. The indent buttons come with the `lists`
-module; they have no pressed state and are disabled when the list item at the caret cannot move.
+`defaultToolbarItems` holds, in this order: `bold`, `italic`, `underline`, `clearFormat`, `heading` levels 1 to 6,
+`bulletList`, `orderedList`, `outdentList`, `indentList`, `link`, `undo` and `redo`. The indent buttons come with the
+`lists` module and "Clear formatting" with the `clearFormat` module; they have no pressed state and are disabled when
+they cannot run (the list item at the caret cannot move, or nothing is selected).
 
 Icons are replaced through the `#icon` slot, which receives the item.
 

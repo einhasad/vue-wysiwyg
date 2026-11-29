@@ -15,10 +15,10 @@
       "dist/sanitize/index.js": "{ sanitize, sanitizeToFragment, createSchema, safeUrl }",
       "dist/normalize/index.js": "{ normalizeHTML, isEmptyHTML, normalizeElement, isEmptyNode }",
       "dist/markdown/index.js": "{ mdToHtml, htmlToMd, markdownFormat }",
-      "dist/modules/index.js": "{ bold, italic, underline, heading, lists, link, linkHref, history, paste, placeholder, characterCount, markdownShortcuts, starterKit }",
+      "dist/modules/index.js": "{ bold, italic, underline, heading, lists, link, linkHref, history, paste, placeholder, characterCount, markdownShortcuts, clearFormat, starterKit }",
       "dist/vue/index.js": "{ useEditor, useEditorState, EditorContent, WysiwygEditor }",
       "dist/theme/index.js": "{ EditorToolbar, LinkPopover, defaultMessages }"
     },
-    "limit": "15220 B"
+    "limit": "15480 B"
   }
 ]

@@ -20,6 +20,7 @@ export {
   type CharacterCountModule,
   type CharacterCountOptions,
 } from './character-count.js'
+export { clearFormat, type ClearFormatOptions } from './clear-format.js'
 export { markdownShortcuts } from './markdown-shortcuts.js'
 
 export interface StarterKitOptions {

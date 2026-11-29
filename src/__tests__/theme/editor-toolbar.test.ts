@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createEditor } from '../../core/editor.js'
 import type { Editor, Module } from '../../core/types.js'
 import { bold } from '../../modules/bold.js'
+import { clearFormat } from '../../modules/clear-format.js'
 import { heading } from '../../modules/heading.js'
 import { history } from '../../modules/history.js'
 import { italic } from '../../modules/italic.js'
@@ -207,6 +208,49 @@ describe('EditorToolbar', () => {
       'Einzug verkleinern',
       'Einzug vergrößern',
     ])
+  })
+
+  it('shows the clear formatting button only with the clearFormat module, after the marks', () => {
+    const without = mountToolbar()
+    expect(without.wrapper.find('[data-command="clearFormat"]').exists()).toBe(false)
+
+    const { wrapper } = mountToolbar('<p>abc</p>', [...ALL_MODULES(), clearFormat()])
+    expect(
+      buttons(wrapper)
+        .slice(0, 5)
+        .map((element) => [
+          element.getAttribute('aria-label'),
+          element.dataset['glyph'],
+          element.hasAttribute('aria-pressed'),
+        ]),
+    ).toEqual([
+      ['Bold', 'B', true],
+      ['Italic', 'I', true],
+      ['Underline', 'U', true],
+      ['Clear formatting', 'Tx', false],
+      ['Heading 2', 'H2', true],
+    ])
+  })
+
+  it('clears the marks of the selection from the toolbar and is disabled at a caret', async () => {
+    const { editor, wrapper } = mountToolbar(
+      '<p><strong>ab<em>cd</em></strong></p>',
+      [...ALL_MODULES(), clearFormat()],
+      { clearFormat: 'Format entfernen' },
+    )
+    const clear = button(wrapper, 'Format entfernen')
+    select(editor.root.querySelector('em')?.firstChild as Text, 1)
+    await selectionChange()
+    expect(clear.getAttribute('aria-disabled')).toBe('true')
+
+    const range = document.createRange()
+    range.selectNodeContents(editor.root)
+    document.getSelection()?.removeAllRanges()
+    document.getSelection()?.addRange(range)
+    await selectionChange()
+    expect(clear.getAttribute('aria-disabled')).toBe('false')
+    clear.click()
+    expect(editor.getHTML()).toBe('<p>abcd</p>')
   })
 
   it('shows only bold when the editor has only bold', () => {

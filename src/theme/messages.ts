@@ -3,6 +3,7 @@ export interface EditorMessages {
   readonly bold: string
   readonly italic: string
   readonly underline: string
+  readonly clearFormat: string
   readonly heading: string
   readonly bulletList: string
   readonly orderedList: string
@@ -23,6 +24,7 @@ export const defaultMessages: EditorMessages = {
   bold: 'Bold',
   italic: 'Italic',
   underline: 'Underline',
+  clearFormat: 'Clear formatting',
   heading: 'Heading {level}',
   bulletList: 'Bulleted list',
   orderedList: 'Numbered list',

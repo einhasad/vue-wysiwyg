@@ -13,7 +13,7 @@ const markAncestor = (
   return undefined
 }
 
-const selectedTexts = (editor: Editor, range: Range, split?: boolean): Text[] => {
+export const selectedTexts = (editor: Editor, range: Range, split?: boolean): Text[] => {
   const { startContainer, startOffset, endContainer, endOffset, commonAncestorContainer } = range
   const walker = editor.root.ownerDocument.createTreeWalker(commonAncestorContainer, 4)
   const texts: Text[] = []
@@ -43,7 +43,7 @@ const selectedTexts = (editor: Editor, range: Range, split?: boolean): Text[] =>
   return texts
 }
 
-const liftOut = (text: Text, mark: Element): void => {
+export const liftOut = (text: Text, mark: Element): void => {
   const range = text.ownerDocument.createRange()
   const extractPart = (): Element => {
     const part = mark.cloneNode() as Element

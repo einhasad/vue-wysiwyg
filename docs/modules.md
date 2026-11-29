@@ -238,6 +238,31 @@ editor.on('update', () => {
 - No commands or keys.
 - Size: core + `characterCount` 5.7 kB.
 
+## clearFormat
+
+```ts
+import { clearFormat, starterKit } from '@einhasad-vue/vue-wysiwyg/modules'
+
+export const modules = [...starterKit(), clearFormat()]
+```
+
+Not part of `starterKit`.
+
+| Option | Type       | Default |
+| ------ | ---------- | ------- |
+| `keep` | `string[]` | `['a']` |
+
+- Command `clearFormat` removes every mark (an inline tag of the schema: `strong`, `em`, `u` and the marks of your own
+  modules) from the selected text: `editor.exec('clearFormat')`. A mark that is only partly selected is split, so the
+  text outside the selection keeps it. The selection stays on the same text.
+- Tags listed in `keep` are not removed. Links are kept by default; `clearFormat({ keep: [] })` removes them too, and
+  `clearFormat({ keep: ['a', 'strong'] })` also keeps bold.
+- Blocks are not changed: a heading stays a heading and a list stays a list.
+- It is enabled for a selection of text and disabled at a collapsed caret; `exec` returns `false` when the selection
+  has nothing to remove, and then nothing changes and no `update` is emitted. One command is one undo step.
+- No keys. `EditorToolbar` shows a "Clear formatting" button after the marks.
+- Size: core + `clearFormat` 5.7 kB.
+
 ## markdownShortcuts
 
 ```ts

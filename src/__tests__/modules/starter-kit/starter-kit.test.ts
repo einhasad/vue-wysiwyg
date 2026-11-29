@@ -25,6 +25,7 @@ describe('modules barrel', () => {
       [
         'bold',
         'characterCount',
+        'clearFormat',
         'heading',
         'history',
         'italic',
