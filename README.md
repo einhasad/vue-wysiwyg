@@ -159,7 +159,7 @@ Import from the `@einhasad-vue/vue-wysiwyg/modules` barrel or one file at a time
 | Module                           | Commands and keys                                                                        | Core + module, gzip     |
 | -------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------- |
 | `bold()`                         | `bold`, `Mod-b`                                                                          | 6.3 kB                  |
-| `italic()`                       | `italic`, `Mod-i`                                                                        | +0.02 kB next to `bold` |
+| `italic()`                       | `italic`, `Mod-i`                                                                        | +0.03 kB next to `bold` |
 | `underline()`                    | `underline`, `Mod-u`                                                                     | 6.3 kB                  |
 | `heading({ levels })`            | `heading` (level 1-6), `Mod-Alt-1` to `Mod-Alt-6`                                        | 5.9 kB                  |
 | `lists({ types })`               | `bulletList`, `orderedList`, `indentList`, `outdentList`, `Tab`, `Shift-Tab`             | 6.5 kB                  |
@@ -181,7 +181,7 @@ Import from the `@einhasad-vue/vue-wysiwyg/modules` barrel or one file at a time
 | `theme.css`                          | 1.2 kB  |
 | `./sanitize` `sanitize`              | 2.0 kB  |
 | `./markdown` `mdToHtml` + `htmlToMd` | 2.4 kB  |
-| everything                           | 15.9 kB |
+| everything                           | 16.0 kB |
 
 Sizes are measured with size-limit (esbuild, minified, gzip, `vue` excluded). Options, commands, keys and behavior of
 every module are in [docs/modules.md](./docs/modules.md), including how to write your own with `defineModule`.

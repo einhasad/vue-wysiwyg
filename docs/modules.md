@@ -67,7 +67,7 @@ Size: core + `starterKit()` 9.6 kB.
   Enter left inside bold) types outside it. Stored marks are dropped when the caret moves. `isActive` is true when the
   caret, or all selected text, is inside the mark, or when the mark is stored for the caret.
 - `b` and `i` in pasted or loaded HTML become `strong` and `em`.
-- Size: core + `bold` 6.3 kB. The marks helper is shared, so `italic` next to `bold` adds about 0.02 kB; core +
+- Size: core + `bold` 6.3 kB. The marks helper is shared, so `italic` next to `bold` adds about 0.03 kB; core +
   `underline` alone is 6.3 kB.
 
 ## heading
