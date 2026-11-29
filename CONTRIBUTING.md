@@ -18,7 +18,7 @@ The fixture page loads modules from `?modules=a,b` (file names in `src/modules`)
 
 ## Before opening a pull request
 
-CI runs the same commands on Node 20, 22 and 24:
+CI runs the same commands on Node 22 and 24 (`npm run test:e2e` on Node 22 only):
 
 ```sh
 npm run lint            # ESLint, 0 warnings
