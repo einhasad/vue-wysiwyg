@@ -6,6 +6,8 @@ export interface EditorMessages {
   readonly heading: string
   readonly bulletList: string
   readonly orderedList: string
+  readonly indentList: string
+  readonly outdentList: string
   readonly link: string
   readonly undo: string
   readonly redo: string
@@ -24,6 +26,8 @@ export const defaultMessages: EditorMessages = {
   heading: 'Heading {level}',
   bulletList: 'Bulleted list',
   orderedList: 'Numbered list',
+  indentList: 'Increase indent',
+  outdentList: 'Decrease indent',
   link: 'Link',
   undo: 'Undo',
   redo: 'Redo',

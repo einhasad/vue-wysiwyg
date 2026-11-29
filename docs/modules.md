@@ -102,6 +102,7 @@ export const headings = heading({ levels: [2, 3] })
     A heading turned into an item becomes that heading again when it leaves the list.
   - `indentList` nests the selected items into the previous item and is enabled only when one of them has a previous
     item; `outdentList` moves them one level up and is enabled when the selection contains list items.
+    `EditorToolbar` shows them as "Decrease indent" and "Increase indent" after the list buttons.
 - Keys: `Tab` indents and `Shift-Tab` outdents inside a list. When nothing can be indented (the first item) or
   outdented (outside a list), Tab keeps its native behavior and moves the focus, so a list is never a keyboard trap.
 - Enter in an empty item leaves the list (or one nesting level). Backspace at the start of the first item lifts it out

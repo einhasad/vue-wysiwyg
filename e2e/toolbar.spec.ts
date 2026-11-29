@@ -62,7 +62,20 @@ test.describe('toolbar', () => {
             buttons.map((button) => getComputedStyle(button, '::before').content),
           ),
       )
-      .toEqual(['"B"', '"I"', '"U"', '"H2"', '"H3"', '"•"', '"1."', '"↗"', '"↶"', '"↷"'])
+      .toEqual([
+        '"B"',
+        '"I"',
+        '"U"',
+        '"H2"',
+        '"H3"',
+        '"•"',
+        '"1."',
+        '"⇤"',
+        '"⇥"',
+        '"↗"',
+        '"↶"',
+        '"↷"',
+      ])
     await open(page, '<p>a</p>', { modules: 'bold' })
     await expect(toolbar(page).getByRole('button')).toHaveCount(1)
     await expect(tool(page, 'Bold')).toBeVisible()
@@ -74,7 +87,7 @@ test.describe('toolbar', () => {
     await toolbar(page).locator('[data-command="bold"]').click()
     await toolbar(page).locator('[data-command="heading"][data-level="3"]').click()
     expect(await html(page)).toBe('<h3><strong>hello</strong> world</h3>')
-    await expect(toolbar(page).locator('[data-command]')).toHaveCount(10)
+    await expect(toolbar(page).locator('[data-command]')).toHaveCount(12)
     await expect(toolbar(page).locator('[data-level]')).toHaveCount(2)
   })
 
@@ -89,7 +102,7 @@ test.describe('toolbar', () => {
     }) => {
       await open(page, '<p>hello world</p>', { extra: '&buttons=host' })
       await expect(toolbar(page).locator('.vw-button')).toHaveCount(0)
-      await expect(toolbar(page).locator('button.host-button')).toHaveCount(10)
+      await expect(toolbar(page).locator('button.host-button')).toHaveCount(12)
       await expect(toolbar(page)).toHaveAttribute('aria-controls', /.+/)
       await page.locator('#before').focus()
       await page.keyboard.press('Tab')
@@ -142,6 +155,19 @@ test.describe('toolbar', () => {
       await expect(toolbar(page).locator('button[tabindex="0"]')).toHaveCount(1)
       await expect(toolbar(page).locator('button[tabindex="0"]:disabled')).toHaveCount(0)
     })
+  })
+
+  test('indent and outdent buttons nest and lift the list item at the caret', async ({ page }) => {
+    await open(page, '<ul><li>one</li><li>two</li></ul>')
+    await selectText(page, 'li:nth-child(2)', 1, 1)
+    await expect(tool(page, 'Decrease indent')).not.toHaveAttribute('aria-pressed')
+    await expect(tool(page, 'Increase indent')).toHaveAttribute('aria-disabled', 'false')
+    await tool(page, 'Increase indent').click()
+    expect(await html(page)).toBe('<ul><li>one<ul><li>two</li></ul></li></ul>')
+    await expect(tool(page, 'Increase indent')).toHaveAttribute('aria-disabled', 'true')
+    await tool(page, 'Decrease indent').click()
+    expect(await html(page)).toBe('<ul><li>one</li><li>two</li></ul>')
+    await expect(editorBox(page)).toBeFocused()
   })
 
   test('Tab reaches the toolbar once, arrows Home and End move inside it', async ({ page }) => {

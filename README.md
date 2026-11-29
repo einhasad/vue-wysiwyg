@@ -374,6 +374,10 @@ A `ToolbarItem` is `{ command, glyph, level?, arg?, label? }`:
 - `label` is the accessible name and tooltip. Without it the name comes from `messages[command]` (`{level}` is
   replaced by the argument), and for a command without a message it is the command name.
 
+`defaultToolbarItems` holds, in this order: `bold`, `italic`, `underline`, `heading` levels 1 to 6, `bulletList`,
+`orderedList`, `outdentList`, `indentList`, `link`, `undo` and `redo`. The indent buttons come with the `lists`
+module; they have no pressed state and are disabled when the list item at the caret cannot move.
+
 Icons are replaced through the `#icon` slot, which receives the item.
 
 Every button carries `data-command` (the command), `data-level` (the `level` of a heading item) and `data-arg` (the
@@ -424,14 +428,14 @@ defineProps<{ editor: Editor | null }>()
 
 Slot props (type `ToolbarButtonSlotProps` from `./theme`):
 
-| Prop       | Type                   | Meaning                                                                   |
-| ---------- | ---------------------- | ------------------------------------------------------------------------- |
-| `item`     | `ToolbarItem`          | the item of this button                                                   |
-| `label`    | `string`               | its accessible name (from `item.label` or `messages`)                     |
-| `pressed`  | `boolean \| undefined` | whether the selection has the format; `undefined` for `undo` and `redo`   |
-| `disabled` | `boolean`              | `!editor.can(command)`                                                    |
-| `run`      | `() => void`           | runs the command (or opens the link popover); does nothing while disabled |
-| `attrs`    | `Record<string, …>`    | bind it on the focusable element with `v-bind`                            |
+| Prop       | Type                   | Meaning                                                                           |
+| ---------- | ---------------------- | --------------------------------------------------------------------------------- |
+| `item`     | `ToolbarItem`          | the item of this button                                                           |
+| `label`    | `string`               | its accessible name (from `item.label` or `messages`)                             |
+| `pressed`  | `boolean \| undefined` | whether the selection has the format; `undefined` for a button without that state |
+| `disabled` | `boolean`              | `!editor.can(command)`                                                            |
+| `run`      | `() => void`           | runs the command (or opens the link popover); does nothing while disabled         |
+| `attrs`    | `Record<string, …>`    | bind it on the focusable element with `v-bind`                                    |
 
 `attrs` holds `tabindex`, `title`, `aria-label`, `aria-pressed`, `aria-disabled`, `data-command`, `data-level`,
 `data-arg` and the `mousedown` and `focus` listeners that keep the editor selection and move the tab stop. It has no

@@ -85,6 +85,8 @@ describe('EditorToolbar', () => {
       'Heading 3',
       'Bulleted list',
       'Numbered list',
+      'Decrease indent',
+      'Increase indent',
       'Link',
       'Undo',
       'Redo',
@@ -97,6 +99,8 @@ describe('EditorToolbar', () => {
       'H3',
       '•',
       '1.',
+      '⇤',
+      '⇥',
       '↗',
       '↶',
       '↷',
@@ -120,6 +124,8 @@ describe('EditorToolbar', () => {
       ['heading', '3', undefined],
       ['bulletList', undefined, undefined],
       ['orderedList', undefined, undefined],
+      ['outdentList', undefined, undefined],
+      ['indentList', undefined, undefined],
       ['link', undefined, undefined],
       ['undo', undefined, undefined],
       ['redo', undefined, undefined],
@@ -146,6 +152,60 @@ describe('EditorToolbar', () => {
     ).toEqual([
       ['heading', undefined, '2'],
       ['bold', undefined, undefined],
+    ])
+  })
+
+  it('shows the indent buttons only with the lists module, without a pressed state', () => {
+    const { wrapper } = mountToolbar('<p>a</p>', [bold(), history()])
+    expect(wrapper.find('[data-command="indentList"]').exists()).toBe(false)
+    expect(wrapper.find('[data-command="outdentList"]').exists()).toBe(false)
+
+    const withLists = mountToolbar('<ul><li>one</li><li>two</li></ul>', [lists({ types: ['ul'] })])
+    expect(
+      buttons(withLists.wrapper).map((element) => [
+        element.getAttribute('aria-label'),
+        element.dataset['glyph'],
+        element.hasAttribute('aria-pressed'),
+      ]),
+    ).toEqual([
+      ['Bulleted list', '•', true],
+      ['Decrease indent', '⇤', false],
+      ['Increase indent', '⇥', false],
+    ])
+  })
+
+  it('indents and outdents the list item at the caret and disables what cannot run', async () => {
+    const { editor, wrapper } = mountToolbar('<ul><li>one</li><li>two</li></ul><p>text</p>', [
+      lists(),
+    ])
+    select(editor.root.querySelector('p')?.firstChild as Text, 1)
+    await selectionChange()
+    expect(button(wrapper, 'Increase indent').getAttribute('aria-disabled')).toBe('true')
+    expect(button(wrapper, 'Decrease indent').getAttribute('aria-disabled')).toBe('true')
+
+    select(editor.root.querySelector('li')?.firstChild as Text, 1)
+    await selectionChange()
+    expect(button(wrapper, 'Increase indent').getAttribute('aria-disabled')).toBe('true')
+    expect(button(wrapper, 'Decrease indent').getAttribute('aria-disabled')).toBe('false')
+
+    select(editor.root.querySelectorAll('li')[1]?.firstChild as Text, 1)
+    await selectionChange()
+    expect(button(wrapper, 'Increase indent').getAttribute('aria-disabled')).toBe('false')
+    button(wrapper, 'Increase indent').click()
+    expect(editor.getHTML()).toBe('<ul><li>one<ul><li>two</li></ul></li></ul><p>text</p>')
+    button(wrapper, 'Decrease indent').click()
+    expect(editor.getHTML()).toBe('<ul><li>one</li><li>two</li></ul><p>text</p>')
+  })
+
+  it('takes the indent labels from messages', () => {
+    const { wrapper } = mountToolbar('<p>a</p>', [lists({ types: ['ol'] })], {
+      indentList: 'Einzug vergrößern',
+      outdentList: 'Einzug verkleinern',
+    })
+    expect(buttons(wrapper).map((element) => element.getAttribute('aria-label'))).toEqual([
+      'Numbered list',
+      'Einzug verkleinern',
+      'Einzug vergrößern',
     ])
   })
 
@@ -241,6 +301,8 @@ describe('EditorToolbar', () => {
         'Underline',
         'Bulleted list',
         'Numbered list',
+        'Decrease indent',
+        'Increase indent',
         'Undo',
         'Redo',
       ])
@@ -357,11 +419,13 @@ describe('EditorToolbar', () => {
         'Heading 3',
         'Bulleted list',
         'Numbered list',
+        'Decrease indent',
+        'Increase indent',
         'Link',
         'Undo',
         'Redo',
       ])
-      expect(wrapper.findAll('.host-wrap')).toHaveLength(10)
+      expect(wrapper.findAll('.host-wrap')).toHaveLength(12)
       const heading = calls.find(({ item }) => item.level === 3) as ButtonSlotProps
       expect(heading.item).toEqual({ command: 'heading', glyph: 'H3', level: 3 })
       expect(heading.label).toBe('Heading 3')

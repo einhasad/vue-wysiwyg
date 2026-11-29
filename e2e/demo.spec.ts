@@ -260,7 +260,7 @@ test('the own-buttons toolbar renders page buttons with one tab stop and the edi
   const toolbar = page.getByRole('toolbar', { name: 'Own buttons', exact: true })
   const buttons = toolbar.getByRole('button')
   await expect(toolbar.locator('.vw-button')).toHaveCount(0)
-  await expect(buttons).toHaveText(['B', 'I', 'H2', '•', '1.', '↶', '↷'])
+  await expect(buttons).toHaveText(['B', 'I', 'H2', '•', '1.', '⇤', '⇥', '↶', '↷'])
   await expect(toolbar.locator('button.demo-button[tabindex="0"]')).toHaveCount(1)
   await expect(toolbar.getByRole('button', { name: 'Undo' })).toHaveAttribute(
     'aria-disabled',

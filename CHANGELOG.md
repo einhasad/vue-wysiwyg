@@ -9,11 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `EditorToolbar`: "Decrease indent" and "Increase indent" buttons for the `outdentList` and `indentList` commands of the `lists` module, after the list buttons; no pressed state, disabled when the list item at the caret cannot move. New messages `indentList` and `outdentList`.
 - `EditorToolbar`: `#button` scoped slot (`{ item, label, pressed, disabled, run, attrs }`, type `ToolbarButtonSlotProps` exported from `./theme`) renders your own button element or design-system component for every item. The toolbar keeps the item state, the roving tab stop (ArrowLeft, ArrowRight, Home, End), Alt+F10, Escape, `aria-controls`, the link popover and the selection restore; `attrs` carries the ARIA and `data-*` attributes and has no click listener, the host calls `run`. A host button with the native `disabled` attribute is skipped by the arrow keys and never holds the tab stop. Without the slot the rendered markup is unchanged. The demo has a "Library toolbar with your own buttons" example.
 - `EditorToolbar`: every button carries `data-command`, heading buttons `data-level`, and a button of an item with `arg` carries `data-arg`, so tests and CSS can find a button without its label (`[data-command='heading'][data-level='2']`).
 - `EditorToolbar`: `items` prop (`readonly ToolbarItem[]`) sets the buttons and their order; the default is the new export `defaultToolbarItems` from `./theme`, so `defaultToolbarItems.filter(...)` leaves buttons out. `ToolbarItem` gains optional `arg` (passed to `exec` and `isActive`, wins over `level`) and `label` (accessible name and tooltip, wins over `messages`). A command without a message is named by its command name. Without `items` the toolbar renders as before.
 - Types: `editor.exec` accepts a command name held in a variable typed `CommandName` or a union of names (`exec(item.command, item.arg)`, `exec(markName)`) without a cast; the argument is then optional and typed by the commands in the union. One literal name stays strict: `exec('heading')` and `exec('bold', 2)` still do not compile. New exported type `CommandArg<K>` (the argument type of command `K`, of every command by default).
 - `WysiwygEditor`: `modelValue` accepts `string | null`. `null` is read as an empty value (no `?? ''` in the host), a change between `null` and `''` does not reset the editor, and `update:modelValue` still emits a string (`''` when empty).
+
+### Changed
+
+- A toolbar of an editor with the `lists` module shows two more buttons (decrease and increase indent) after an upgrade. To keep the old set, pass `:items="defaultToolbarItems.filter(({ command }) => command !== 'indentList' && command !== 'outdentList')"`.
+- `EditorMessages` has two more keys, `indentList` and `outdentList`. `messages` on `EditorToolbar` is partial, so nothing changes there; an object you typed as a complete `EditorMessages` (for example for `LinkPopover`) needs the new keys, or spread `defaultMessages` into it.
 
 ### Fixed
 
