@@ -186,6 +186,9 @@ export const EditorToolbar = defineComponent({
                   'aria-pressed': state.value?.[index]?.[0],
                   'aria-disabled': !state.value?.[index]?.[1],
                   'data-glyph': item.glyph,
+                  'data-command': item.command,
+                  'data-level': item.level,
+                  'data-arg': item.arg ?? undefined,
                   onMousedown: (event: MouseEvent) => {
                     event.preventDefault()
                   },

@@ -68,6 +68,16 @@ test.describe('toolbar', () => {
     await expect(tool(page, 'Bold')).toBeVisible()
   })
 
+  test('buttons are found by data-command and data-level', async ({ page }) => {
+    await open(page)
+    await selectText(page, 'p', 0, 5)
+    await toolbar(page).locator('[data-command="bold"]').click()
+    await toolbar(page).locator('[data-command="heading"][data-level="3"]').click()
+    expect(await html(page)).toBe('<h3><strong>hello</strong> world</h3>')
+    await expect(toolbar(page).locator('[data-command]')).toHaveCount(10)
+    await expect(toolbar(page).locator('[data-level]')).toHaveCount(2)
+  })
+
   test('Tab reaches the toolbar once, arrows Home and End move inside it', async ({ page }) => {
     await open(page)
     await page.locator('#before').focus()

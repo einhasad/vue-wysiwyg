@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `EditorToolbar`: every button carries `data-command`, heading buttons `data-level`, and a button of an item with `arg` carries `data-arg`, so tests and CSS can find a button without its label (`[data-command='heading'][data-level='2']`).
 - `EditorToolbar`: `items` prop (`readonly ToolbarItem[]`) sets the buttons and their order; the default is the new export `defaultToolbarItems` from `./theme`, so `defaultToolbarItems.filter(...)` leaves buttons out. `ToolbarItem` gains optional `arg` (passed to `exec` and `isActive`, wins over `level`) and `label` (accessible name and tooltip, wins over `messages`). A command without a message is named by its command name. Without `items` the toolbar renders as before.
 - Types: `editor.exec` accepts a command name held in a variable typed `CommandName` or a union of names (`exec(item.command, item.arg)`, `exec(markName)`) without a cast; the argument is then optional and typed by the commands in the union. One literal name stays strict: `exec('heading')` and `exec('bold', 2)` still do not compile. New exported type `CommandArg<K>` (the argument type of command `K`, of every command by default).
 - `WysiwygEditor`: `modelValue` accepts `string | null`. `null` is read as an empty value (no `?? ''` in the host), a change between `null` and `''` does not reset the editor, and `update:modelValue` still emits a string (`''` when empty).

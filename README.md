@@ -376,6 +376,10 @@ A `ToolbarItem` is `{ command, glyph, level?, arg?, label? }`:
 
 Icons are replaced through the `#icon` slot, which receives the item.
 
+Every button carries `data-command` (the command), `data-level` (the `level` of a heading item) and `data-arg` (the
+`arg` of an item that has one). They are stable hooks for tests and CSS, independent of the label language:
+`[data-command='bold']`, `[data-command='heading'][data-level='2']`.
+
 ```ts
 import { defaultToolbarItems, type ToolbarItem } from '@einhasad-vue/vue-wysiwyg/theme'
 

@@ -103,6 +103,47 @@ describe('EditorToolbar', () => {
     }
   })
 
+  it('marks every button with its command, and heading buttons with their level', () => {
+    const { wrapper } = mountToolbar()
+    expect(
+      buttons(wrapper).map(({ dataset }) => [dataset['command'], dataset['level'], dataset['arg']]),
+    ).toEqual([
+      ['bold', undefined, undefined],
+      ['italic', undefined, undefined],
+      ['underline', undefined, undefined],
+      ['heading', '2', undefined],
+      ['heading', '3', undefined],
+      ['bulletList', undefined, undefined],
+      ['orderedList', undefined, undefined],
+      ['link', undefined, undefined],
+      ['undo', undefined, undefined],
+      ['redo', undefined, undefined],
+    ])
+    expect(wrapper.get('[data-command="heading"][data-level="3"]').attributes('aria-label')).toBe(
+      'Heading 3',
+    )
+  })
+
+  it('marks a button of an item with an argument with data-arg', () => {
+    const element = document.body.appendChild(document.createElement('div'))
+    const editor = createEditor({ element, modules: ALL_MODULES() })
+    const wrapper = mount(EditorToolbar, {
+      props: {
+        editor,
+        items: [
+          { command: 'heading', glyph: 'T', arg: 2 },
+          { command: 'bold', glyph: 'B' },
+        ],
+      },
+    })
+    expect(
+      buttons(wrapper).map(({ dataset }) => [dataset['command'], dataset['level'], dataset['arg']]),
+    ).toEqual([
+      ['heading', undefined, '2'],
+      ['bold', undefined, undefined],
+    ])
+  })
+
   it('shows only bold when the editor has only bold', () => {
     const { wrapper } = mountToolbar('<p>a</p>', [bold()])
     expect(buttons(wrapper).map((element) => element.getAttribute('aria-label'))).toEqual(['Bold'])
