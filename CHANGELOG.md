@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
 ### Added
 
 - `./testing` entry with the helpers the library's own tests use: `setCaret(node, offset)`, `setSelection(startNode, startOffset, endNode, endOffset)`, `selectContents(node)`, `typeText(target, text)` (one `beforeinput` and `input` per character, so limits and Markdown shortcuts run), `dispatchPaste(target, data)` (an HTML string or an object of clipboard types; returns whether the paste was handled) and `flushSelection()` (resolves when the editor has read the selection). It imports nothing, neither a test runner nor Vue, and adds no dependency. `dispatchPaste` uses nothing outside its own body, so Playwright sends it to the page with `locator.evaluate(dispatchPaste, data)`; the library's e2e specs use it instead of four hand-written copies. Size 0.8 kB, not part of any other entry.
@@ -23,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - A toolbar of an editor with the `lists` module shows two more buttons (decrease and increase indent) after an upgrade. To keep the old set, pass `:items="defaultToolbarItems.filter(({ command }) => command !== 'indentList' && command !== 'outdentList')"`.
-- Sizes: the sanitizer support for `lineStyles` is part of core, so every editor grows by about 0.14 kB whether or not it uses `textAlign` (core 5.2 kB to 5.3 kB, core + `starterKit` 9.4 kB to 9.6 kB, `./sanitize` 1.8 kB to 2.0 kB). With the toolbar buttons of this release core + `./vue` + `./theme` is 8.1 kB (was 7.5 kB) and `theme.css` 1.2 kB (was 1.0 kB). The size limits and the documented sizes are updated to the measured numbers.
+- Sizes: the sanitizer support for `lineStyles` is part of core, so every editor grows by about 0.16 kB whether or not it uses `textAlign` (core 5.2 kB to 5.3 kB, core + `starterKit` 9.4 kB to 9.6 kB, `./sanitize` 1.8 kB to 2.0 kB). With the toolbar buttons of this release core + `./vue` + `./theme` is 8.1 kB (was 7.5 kB) and `theme.css` 1.2 kB (was 1.0 kB). The size limits and the documented sizes are updated to the measured numbers.
 - `EditorMessages` has seven more keys: `indentList`, `outdentList`, `clearFormat`, `textAlignLeft`, `textAlignCenter`, `textAlignRight` and `textAlignJustify`. `messages` on `EditorToolbar` is partial, so nothing changes there; an object you typed as a complete `EditorMessages` (for example for `LinkPopover`) needs the new keys, or spread `defaultMessages` into it.
 
 ### Fixed
@@ -150,7 +152,8 @@ First preview release for integration testing; link, paste, Markdown and the def
 - `underline`, `heading` (levels configurable), `lists` (bullet/ordered, indent/outdent), `history` (undo/redo), `placeholder` and `characterCount` modules.
 - `./vue` subpath: `useEditor`, `useEditorState`, `EditorContent` and `WysiwygEditor` with `v-model` (emits `''` when empty, keeps the caret on echoed values), SSR safe.
 
-[Unreleased]: https://github.com/einhasad/vue-wysiwyg/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/einhasad/vue-wysiwyg/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/einhasad/vue-wysiwyg/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/einhasad/vue-wysiwyg/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/einhasad/vue-wysiwyg/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/einhasad/vue-wysiwyg/compare/v0.1.0...v0.1.1
