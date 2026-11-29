@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `WysiwygEditor`: an empty `label` (`label=""`, or a binding that resolves to `''`) no longer renders `aria-label=""`, which left the textbox without an accessible name. It falls back to "Rich text editor", as `createEditor` already did.
+
 ## [0.2.0] - 2026-11-27
 
 ### Added

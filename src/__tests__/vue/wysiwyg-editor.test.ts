@@ -212,6 +212,15 @@ describe('WysiwygEditor', () => {
     expect(rootOf(wrapper).getAttribute('aria-label')).toBe('Rich text editor')
   })
 
+  it('falls back to the default label when the label is empty', async () => {
+    const wrapper = await mountEditor({ label: '' })
+    expect(rootOf(wrapper).getAttribute('aria-label')).toBe('Rich text editor')
+    await wrapper.setProps({ label: 'Body' })
+    expect(rootOf(wrapper).getAttribute('aria-label')).toBe('Body')
+    await wrapper.setProps({ label: '' })
+    expect(rootOf(wrapper).getAttribute('aria-label')).toBe('Rich text editor')
+  })
+
   it('sets, updates and removes aria-labelledby', async () => {
     const wrapper = await mountEditor({ labelledby: 'body-label' })
     expect(rootOf(wrapper).getAttribute('aria-labelledby')).toBe('body-label')

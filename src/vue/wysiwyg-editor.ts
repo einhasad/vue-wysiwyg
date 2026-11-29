@@ -22,6 +22,8 @@ const emits: {
   blur: () => true,
 }
 
+const DEFAULT_LABEL = 'Rich text editor'
+
 export const WysiwygEditor = defineComponent({
   name: 'WysiwygEditor',
   props: {
@@ -35,8 +37,8 @@ export const WysiwygEditor = defineComponent({
     sanitizer: { type: Function as PropType<ExternalSanitizer>, default: undefined },
     /** Blocks every edit while true */
     readonly: Boolean,
-    /** Accessible name of the textbox */
-    label: { type: String, default: 'Rich text editor' },
+    /** Accessible name of the textbox, the default name when empty */
+    label: { type: String, default: DEFAULT_LABEL },
     /** Id of the element that names the textbox, wins over label */
     labelledby: { type: String, default: '' },
     /** Renders a hidden input with this name for native forms */
@@ -105,7 +107,7 @@ export const WysiwygEditor = defineComponent({
     watchEffect(() => {
       const root = editor.value?.root
       if (root) {
-        root.setAttribute('aria-label', props.label)
+        root.setAttribute('aria-label', props.label || DEFAULT_LABEL)
         if (props.labelledby) {
           root.setAttribute('aria-labelledby', props.labelledby)
         } else {

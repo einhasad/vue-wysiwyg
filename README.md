@@ -69,8 +69,9 @@ const modules = starterKit({
 ```
 
 `WysiwygEditor` props: `v-model` (string, `''` when empty), `modules`, `format` and `sanitizer` (read once on mount),
-`readonly`, `label` (the accessible name), `labelledby` (the id of the element that names the editor; wins over
-`label`) and `name` (renders a hidden input for native form posts). It emits `focus` and `blur` and exposes `editor`.
+`readonly`, `label` (the accessible name; an empty string falls back to "Rich text editor"), `labelledby` (the id of
+the element that names the editor; wins over `label`) and `name` (renders a hidden input for native form posts). It
+emits `focus` and `blur` and exposes `editor`.
 An echoed `v-model` value does not reset the content, so the caret never jumps.
 
 `v-model` is updated only after a user edit. Until then it keeps the string you passed in, while the editor and the
