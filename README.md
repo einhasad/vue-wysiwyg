@@ -486,7 +486,8 @@ cancel. Render it while the selection to link is in the editor; it saves that se
 ## Testing
 
 `@einhasad-vue/vue-wysiwyg/testing` holds the helpers the library's own tests use. It imports nothing, neither a test
-runner nor Vue, so it works in Vitest or Jest with jsdom and in a real browser. It is 0.8 kB and is not part of an app
+runner nor Vue, so it works in Vitest or Jest with jsdom or happy-dom and in a real browser. All helpers are tested on
+jsdom and happy-dom, `dispatchPaste` also in Chromium, Firefox and WebKit. It is 0.8 kB and is not part of an app
 bundle.
 
 | Helper                                                     | What it does                                                                                                                                                          |
