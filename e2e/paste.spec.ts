@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { dispatchPaste } from '../src/testing/index.js'
 
 const fixture = (name: string): string =>
   readFileSync(new URL(`../src/__tests__/modules/paste/fixtures/${name}`, import.meta.url), 'utf8')
@@ -21,35 +22,33 @@ const caretAfterFirstText = async (page: Page): Promise<void> => {
   })
 }
 
-const pasteData = async (
-  page: Page,
-  data: Record<string, string>,
-  type: 'paste' | 'drop' = 'paste',
-): Promise<void> => {
+const firstParagraph = (page: Page): Locator =>
+  page.getByRole('textbox', { name: 'Editor' }).locator('p').first()
+
+const pasteData = async (page: Page, data: Record<string, string>): Promise<void> => {
   await caretAfterFirstText(page)
-  await page.evaluate(
-    ([entries, eventType]) => {
-      const transfer = new DataTransfer()
-      for (const [mime, value] of Object.entries(entries)) {
-        transfer.setData(mime, value)
-      }
-      const paragraph = window.editor.root.querySelector('p') as HTMLElement
-      const range = document.createRange()
-      range.selectNodeContents(paragraph)
-      const { right, top, height } = range.getBoundingClientRect()
-      const event = new MouseEvent(eventType, {
-        bubbles: true,
-        cancelable: true,
-        clientX: right - 1,
-        clientY: top + height / 2,
-      })
-      Object.defineProperty(event, eventType === 'paste' ? 'clipboardData' : 'dataTransfer', {
-        value: transfer,
-      })
-      paragraph.dispatchEvent(event)
-    },
-    [data, type] as const,
-  )
+  await firstParagraph(page).evaluate(dispatchPaste, data)
+}
+
+const dropData = async (page: Page, data: Record<string, string>): Promise<void> => {
+  await caretAfterFirstText(page)
+  await firstParagraph(page).evaluate((paragraph, entries) => {
+    const transfer = new DataTransfer()
+    for (const [mime, value] of Object.entries(entries)) {
+      transfer.setData(mime, value)
+    }
+    const range = document.createRange()
+    range.selectNodeContents(paragraph)
+    const { right, top, height } = range.getBoundingClientRect()
+    const event = new MouseEvent('drop', {
+      bubbles: true,
+      cancelable: true,
+      clientX: right - 1,
+      clientY: top + height / 2,
+    })
+    Object.defineProperty(event, 'dataTransfer', { value: transfer })
+    paragraph.dispatchEvent(event)
+  }, data)
 }
 
 test('pastes Word html as clean lists and marks', async ({ page }) => {
@@ -135,7 +134,7 @@ test('pastes and drops a text/uri-list as a link', async ({ page }) => {
   await page.evaluate(() => {
     window.editor.setHTML('<p>x</p>')
   })
-  await pasteData(page, { 'text/uri-list': 'https://b.example' }, 'drop')
+  await dropData(page, { 'text/uri-list': 'https://b.example' })
   await expect(output(page)).toHaveText(
     `<p>x<a href="https://b.example" ${REL}>https://b.example</a></p>`,
   )

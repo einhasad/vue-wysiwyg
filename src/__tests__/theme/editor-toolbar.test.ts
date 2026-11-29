@@ -11,6 +11,7 @@ import { italic } from '../../modules/italic.js'
 import { link } from '../../modules/link.js'
 import { lists } from '../../modules/lists.js'
 import { textAlign } from '../../modules/text-align.js'
+import { flushSelection } from '../../testing/index.js'
 import { underline } from '../../modules/underline.js'
 import {
   defaultToolbarItems,
@@ -49,11 +50,6 @@ const buttons = (wrapper: Toolbar): HTMLButtonElement[] =>
 
 const button = (wrapper: Toolbar, label: string): HTMLButtonElement =>
   wrapper.get<HTMLButtonElement>(`[role=toolbar] [aria-label="${label}"]`).element
-
-const selectionChange = async (): Promise<void> => {
-  document.dispatchEvent(new Event('selectionchange'))
-  await new Promise((resolve) => requestAnimationFrame(resolve))
-}
 
 const selectText = (editor: Editor, start: number, end: number, index = 0): Text => {
   const text = editor.root.children[index]?.firstChild as Text
@@ -181,17 +177,17 @@ describe('EditorToolbar', () => {
       lists(),
     ])
     select(editor.root.querySelector('p')?.firstChild as Text, 1)
-    await selectionChange()
+    await flushSelection()
     expect(button(wrapper, 'Increase indent').getAttribute('aria-disabled')).toBe('true')
     expect(button(wrapper, 'Decrease indent').getAttribute('aria-disabled')).toBe('true')
 
     select(editor.root.querySelector('li')?.firstChild as Text, 1)
-    await selectionChange()
+    await flushSelection()
     expect(button(wrapper, 'Increase indent').getAttribute('aria-disabled')).toBe('true')
     expect(button(wrapper, 'Decrease indent').getAttribute('aria-disabled')).toBe('false')
 
     select(editor.root.querySelectorAll('li')[1]?.firstChild as Text, 1)
-    await selectionChange()
+    await flushSelection()
     expect(button(wrapper, 'Increase indent').getAttribute('aria-disabled')).toBe('false')
     button(wrapper, 'Increase indent').click()
     expect(editor.getHTML()).toBe('<ul><li>one<ul><li>two</li></ul></li></ul><p>text</p>')
@@ -241,14 +237,14 @@ describe('EditorToolbar', () => {
     )
     const clear = button(wrapper, 'Format entfernen')
     select(editor.root.querySelector('em')?.firstChild as Text, 1)
-    await selectionChange()
+    await flushSelection()
     expect(clear.getAttribute('aria-disabled')).toBe('true')
 
     const range = document.createRange()
     range.selectNodeContents(editor.root)
     document.getSelection()?.removeAllRanges()
     document.getSelection()?.addRange(range)
-    await selectionChange()
+    await flushSelection()
     expect(clear.getAttribute('aria-disabled')).toBe('false')
     clear.click()
     expect(editor.getHTML()).toBe('<p>abcd</p>')
@@ -308,7 +304,7 @@ describe('EditorToolbar', () => {
       ])
 
       selectText(editor, 1, 1, 1)
-      await selectionChange()
+      await flushSelection()
       expect(alignButtons(wrapper).map((element) => element.getAttribute('aria-pressed'))).toEqual([
         'false',
         'false',
@@ -602,7 +598,7 @@ describe('EditorToolbar', () => {
       expect([last('bold').pressed, last('bold').disabled]).toEqual([false, false])
       expect([last('undo').pressed, last('undo').disabled]).toEqual([undefined, true])
       select(editor.root.querySelector('strong')?.firstChild as Text, 1)
-      await selectionChange()
+      await flushSelection()
       expect(last('bold').pressed).toBe(true)
       expect(host(wrapper, 'Bold').classList.contains('on')).toBe(true)
       editor.setReadonly(true)
@@ -613,7 +609,7 @@ describe('EditorToolbar', () => {
     it('runs the command once through run, restores the selection and keeps it on mousedown', async () => {
       const { editor, wrapper } = mountSlot(hostButton)
       selectText(editor, 0, 2)
-      await selectionChange()
+      await flushSelection()
       expect(dispatch(host(wrapper, 'Bold'), 'mousedown').defaultPrevented).toBe(true)
       document.getSelection()?.removeAllRanges()
       host(wrapper, 'Bold').click()
@@ -768,12 +764,12 @@ describe('EditorToolbar', () => {
     expect(button(wrapper, 'Undo').hasAttribute('aria-pressed')).toBe(false)
 
     select(editor.root.querySelector('strong')?.firstChild as Text, 1)
-    await selectionChange()
+    await flushSelection()
     expect(button(wrapper, 'Bold').getAttribute('aria-pressed')).toBe('true')
     expect(button(wrapper, 'Heading 2').getAttribute('aria-pressed')).toBe('false')
 
     select(editor.root.querySelector('h2')?.firstChild as Text, 2)
-    await selectionChange()
+    await flushSelection()
     expect(button(wrapper, 'Bold').getAttribute('aria-pressed')).toBe('false')
     expect(button(wrapper, 'Heading 2').getAttribute('aria-pressed')).toBe('true')
     expect(button(wrapper, 'Heading 3').getAttribute('aria-pressed')).toBe('false')
@@ -782,12 +778,12 @@ describe('EditorToolbar', () => {
   it('clears aria-pressed when the focus leaves for an outside input and restores the caret', async () => {
     const { editor, wrapper } = mountToolbar('<ul><li>item</li></ul>')
     select(editor.root.querySelector('li')?.firstChild as Text, 2)
-    await selectionChange()
+    await flushSelection()
     expect(button(wrapper, 'Bulleted list').getAttribute('aria-pressed')).toBe('true')
 
     const input = document.body.appendChild(document.createElement('input'))
     editor.root.dispatchEvent(new FocusEvent('blur', { relatedTarget: input }))
-    await selectionChange()
+    await flushSelection()
     expect(button(wrapper, 'Bulleted list').getAttribute('aria-pressed')).toBe('false')
     expect(button(wrapper, 'Bulleted list').getAttribute('aria-disabled')).toBe('false')
 
@@ -839,7 +835,7 @@ describe('EditorToolbar', () => {
   it('restores the last editor selection when it left the editor', async () => {
     const { editor, wrapper } = mountToolbar()
     selectText(editor, 0, 2)
-    await selectionChange()
+    await flushSelection()
     document.getSelection()?.removeAllRanges()
     button(wrapper, 'Italic').click()
     expect(editor.getHTML()).toBe('<p><em>ab</em>c</p>')
@@ -848,7 +844,7 @@ describe('EditorToolbar', () => {
   it('keeps the remembered selection when a later event has none', async () => {
     const { editor, wrapper } = mountToolbar()
     selectText(editor, 1, 3)
-    await selectionChange()
+    await flushSelection()
     document.getSelection()?.removeAllRanges()
     keyDown(editor, { key: 'Shift' })
     button(wrapper, 'Underline').click()

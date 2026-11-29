@@ -15,6 +15,7 @@ const subpathEntries = [
   'helpers/index',
   'vue/index',
   'theme/index',
+  'testing/index',
 ]
   .filter((entry) => existsSync(fromRoot(`src/${entry}.ts`)))
   .map((entry) => [entry, fromRoot(`src/${entry}.ts`)] as const)

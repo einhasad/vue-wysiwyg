@@ -43,5 +43,11 @@
       "dist/modules/text-align.js": "{ textAlign }"
     },
     "limit": "5810 B"
+  },
+  {
+    "name": "testing",
+    "path": "dist/testing/index.js",
+    "import": "{ dispatchPaste, setCaret, setSelection, selectContents, typeText, flushSelection }",
+    "limit": "840 B"
   }
 ]

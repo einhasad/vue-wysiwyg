@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { dispatchPaste } from '../src/testing/index.js'
 
 const open = async (page: Page, query = ''): Promise<void> => {
   await page.goto(`/e2e/fixture/index.html${query}`)
@@ -9,15 +10,7 @@ const output = (page: Page): Locator => page.locator('#output')
 const editor = (page: Page): Locator => page.getByRole('textbox', { name: 'Editor' })
 
 const paste = async (page: Page, data: Record<string, string>): Promise<void> => {
-  await page.evaluate((entries) => {
-    const transfer = new DataTransfer()
-    for (const [type, value] of Object.entries(entries)) {
-      transfer.setData(type, value)
-    }
-    const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
-    Object.defineProperty(event, 'clipboardData', { value: transfer })
-    window.editor.root.dispatchEvent(event)
-  }, data)
+  await editor(page).evaluate(dispatchPaste, data)
 }
 
 test('typing creates a paragraph', async ({ page }) => {

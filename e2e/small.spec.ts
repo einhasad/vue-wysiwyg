@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import type * as CoreApi from '../src/index.js'
 import type * as CharacterCountApi from '../src/modules/character-count.js'
 import type * as PlaceholderApi from '../src/modules/placeholder.js'
+import { dispatchPaste } from '../src/testing/index.js'
 
 interface SmallOptions {
   readonly content?: string
@@ -89,13 +90,9 @@ test('limit truncates pasted html instead of dropping it', async ({ page }) => {
   await mount(page, { content: '<p>ab</p>', limit: 5 })
   await editor(page).click()
   await page.keyboard.press('End')
-  await page.evaluate(() => {
-    const transfer = new DataTransfer()
-    transfer.setData('text/html', '<p>cdef</p><p>gh</p>')
-    transfer.setData('text/plain', 'cdef\ngh')
-    const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
-    Object.defineProperty(event, 'clipboardData', { value: transfer })
-    window.editor.root.dispatchEvent(event)
+  await editor(page).evaluate(dispatchPaste, {
+    'text/html': '<p>cdef</p><p>gh</p>',
+    'text/plain': 'cdef\ngh',
   })
   await expect(output(page)).toHaveText('<p>ab</p><p>cde</p>')
 })

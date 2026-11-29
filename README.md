@@ -480,6 +480,77 @@ cancel. Render it while the selection to link is in the editor; it saves that se
 - Toolbar buttons do not take the editor selection away (`mousedown` is prevented).
 - The e2e suite runs axe on the themed editor in light, dark, readonly and popover states, with 0 violations.
 
+## Testing
+
+`@einhasad-vue/vue-wysiwyg/testing` holds the helpers the library's own tests use. It imports nothing, neither a test
+runner nor Vue, so it works in Vitest or Jest with jsdom and in a real browser. It is 0.8 kB and is not part of an app
+bundle.
+
+| Helper                                                     | What it does                                                                                                                                                          |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setCaret(node, offset = 0)`                               | puts the caret at `offset` in `node`                                                                                                                                  |
+| `setSelection(startNode, startOffset, endNode, endOffset)` | selects from one point to another                                                                                                                                     |
+| `selectContents(node)`                                     | selects everything inside `node`                                                                                                                                      |
+| `typeText(target, text)`                                   | types `text` at the caret of the editor element `target`: one `beforeinput` and one `input` event per character, so a character limit and Markdown shortcuts run      |
+| `dispatchPaste(target, data)`                              | dispatches a `paste` event on `target`; returns `true` when a handler, such as the editor, took the paste                                                             |
+| `flushSelection()`                                         | announces the selection and resolves after the next animation frame, when the editor has read it and the toolbar or `useEditorState` shows the state of the new caret |
+
+```ts
+import { createEditor } from '@einhasad-vue/vue-wysiwyg'
+import { starterKit } from '@einhasad-vue/vue-wysiwyg/modules'
+import {
+  dispatchPaste,
+  flushSelection,
+  selectContents,
+  setCaret,
+  typeText,
+} from '@einhasad-vue/vue-wysiwyg/testing'
+
+const editor = createEditor({
+  element: document.body.appendChild(document.createElement('div')),
+  content: '<p>Hello</p>',
+  modules: starterKit(),
+})
+const boldAtCaret: boolean[] = []
+editor.on('selection', () => boldAtCaret.push(editor.isActive('bold')))
+
+setCaret(editor.root.querySelector('p')?.firstChild as Text, 5)
+typeText(editor.root, ' world')
+dispatchPaste(editor.root, '<b onclick="alert(1)">!</b>')
+console.log(editor.getHTML()) // <p>Hello world<strong>!</strong></p>
+
+selectContents(editor.root.querySelector('strong') as Element)
+await flushSelection()
+console.log(boldAtCaret.at(-1)) // true
+```
+
+- For a mounted `<WysiwygEditor>` the `target` is its textbox, `wrapper.get('[role="textbox"]').element` in Vue Test
+  Utils after one `await nextTick()`; `update:modelValue` carries what was typed and pasted, and after
+  `await flushSelection()` the buttons of `EditorToolbar` show the state of the new selection.
+- `data` of `dispatchPaste` is an HTML string, pasted as `text/html` with its text as `text/plain`, or an object of
+  clipboard types such as `{ 'text/plain': 'https://example.com' }`.
+- `typeText` replaces a selection that is inside one block, throws when the caret is not inside `target`, and does not
+  press keys such as Enter or Backspace.
+- The selection helpers also dispatch `selectionchange`, which a test DOM does not always do by itself. The editor
+  reads the selection in the next animation frame, so `await flushSelection()` before you assert on state that follows
+  the caret. With fake timers `requestAnimationFrame` is a fake timer too: run the timers
+  (`await vi.runAllTimersAsync()`) instead of awaiting `flushSelection()`.
+
+`dispatchPaste` uses nothing outside its own body, so Playwright can send it to the page:
+
+```ts
+import { expect, test } from '@playwright/test'
+import { dispatchPaste } from '@einhasad-vue/vue-wysiwyg/testing'
+
+test('pasted HTML is cleaned', async ({ page }) => {
+  await page.goto('/notes/new')
+  const editor = page.getByRole('textbox', { name: 'Notes' })
+  await editor.click()
+  await editor.evaluate(dispatchPaste, '<p onclick="alert(1)">Hello <b>world</b></p>')
+  await expect(editor.locator('strong')).toHaveText('world')
+})
+```
+
 ## Browser support
 
 Current Chrome, Edge, Firefox and Safari, desktop and iOS. The build targets ES2022 and needs Input Events Level 2

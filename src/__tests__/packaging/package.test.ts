@@ -24,6 +24,36 @@ describe('published package', () => {
     })
   })
 
+  it('exports the testing subpath and builds it', () => {
+    expect(manifest.exports['./testing']).toEqual({
+      types: './dist/testing/index.d.ts',
+      import: './dist/testing/index.js',
+    })
+    const { lib } = config.build ?? {}
+    expect(Object.keys((lib ? lib.entry : {}) as Record<string, string>)).toContain('testing/index')
+  })
+
+  it('lists types first in every conditional export', () => {
+    const conditional = Object.values(manifest.exports).filter(
+      (target) => typeof target === 'object',
+    )
+    expect(conditional.length).toBeGreaterThan(8)
+    for (const target of conditional) {
+      expect(Object.keys(target as object)[0]).toBe('types')
+    }
+  })
+
+  it('keeps the testing entry free of imports: no test runner, no Vue, no library code', () => {
+    const source = readFileSync('src/testing/index.ts', 'utf8')
+    expect(source).not.toMatch(/\bimport\b|\brequire\(/)
+    const dependencies = readJson('package.json') as {
+      dependencies?: Record<string, string>
+      peerDependencies: Record<string, string>
+    }
+    expect(dependencies.dependencies).toBeUndefined()
+    expect(Object.keys(dependencies.peerDependencies)).toEqual(['vue'])
+  })
+
   it('tests on maintained Node versions and runs e2e before publishing', () => {
     const ci = readFileSync('.github/workflows/ci.yml', 'utf8')
     const publish = readFileSync('.github/workflows/publish.yml', 'utf8')

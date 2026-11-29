@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { dispatchPaste } from '../src/testing/index.js'
 
 const DANGEROUS_MARKUP =
   /<(script|iframe|svg|img|form|button|style)\b|\s(on\w+|style|formaction)=|="?\s*javascript:/i
@@ -31,13 +32,7 @@ const caretToEndOf = async (page: Page, label: string): Promise<void> => {
 
 const pasteInto = async (page: Page, label: string, html: string): Promise<void> => {
   await caretToEndOf(page, label)
-  await page.getByRole('textbox', { name: label }).evaluate((root, value) => {
-    const clipboardData = new DataTransfer()
-    clipboardData.setData('text/html', value)
-    const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
-    Object.defineProperty(event, 'clipboardData', { value: clipboardData })
-    root.dispatchEvent(event)
-  }, html)
+  await page.getByRole('textbox', { name: label }).evaluate(dispatchPaste, { 'text/html': html })
 }
 
 test.beforeEach(async ({ page }) => {
