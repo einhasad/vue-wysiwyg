@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `paste()`: every paste threw "is not a valid selector" in tests that run on happy-dom. happy-dom rejects the selector `o\:p`, used since 0.2.0 to drop Word's `<o:p>` elements; they are now found by tag name. Browsers and jsdom were not affected. The paste tests now also run on happy-dom.
+- Removing a mark (`bold`, `italic` or `underline` toggled off, `link` with `null` on a selection) threw a `TypeError` in tests that run on happy-dom. The mark code asked `isEqualNode` about no node, which the DOM standard answers with `false` and happy-dom rejects. Browsers and jsdom were not affected. The bold and link tests now also run on happy-dom.
 - `WysiwygEditor`: an empty `label` (`label=""`, or a binding that resolves to `''`) no longer renders `aria-label=""`, which left the textbox without an accessible name. It falls back to "Rich text editor", as `createEditor` already did.
 
 ## [0.2.0] - 2026-11-27

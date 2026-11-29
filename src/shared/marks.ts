@@ -115,7 +115,7 @@ export function setMark(editor: Editor, tag: string, attributes: MarkAttributes 
   for (const text of texts) {
     const wrapper = attributes && applyAttributes(text.ownerDocument.createElement(tag), attributes)
     let mark = markAncestor(editor, text, tag)
-    while (mark && !mark.cloneNode().isEqualNode(wrapper)) {
+    while (mark && !(wrapper && mark.cloneNode().isEqualNode(wrapper))) {
       liftOut(text, mark)
       mark = markAncestor(editor, text, tag)
     }
