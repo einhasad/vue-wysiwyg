@@ -7,6 +7,7 @@ import {
   watchEffect,
   type PropType,
   type SlotsType,
+  type VNode,
 } from 'vue'
 import type { Editor, ExternalSanitizer, Format, Module } from '../core/types.js'
 import { EditorContent } from './editor-content.js'
@@ -45,7 +46,7 @@ export const WysiwygEditor = defineComponent({
     name: { type: String, default: '' },
   },
   emits,
-  slots: Object as SlotsType<{ toolbar?: { editor: Editor } }>,
+  slots: Object as SlotsType<{ toolbar?: (props: { editor: Editor }) => VNode[] }>,
   expose: ['editor'],
   setup(props, { emit }) {
     const value = shallowRef('')

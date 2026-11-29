@@ -1,6 +1,8 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { compileScript, parse } from 'vue/compiler-sfc'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
@@ -17,6 +19,48 @@ const FENCE = /^```(ts|vue)\n([\s\S]*?)^```$/gm
 const PACKAGE = '@einhasad-vue/vue-wysiwyg'
 
 const UNTYPED_SLOT_PARAMETER_CODES = new Set([7006, 7031])
+
+const SOURCE_PATHS = {
+  [PACKAGE]: [resolve(ROOT, 'src/index.ts')],
+  [`${PACKAGE}/theme.css`]: [resolve(ROOT, 'src/theme/theme.css')],
+  [`${PACKAGE}/*`]: [resolve(ROOT, 'src/*/index.ts'), resolve(ROOT, 'src/*.ts')],
+}
+
+const VUE_TSC = resolve(ROOT, 'node_modules/vue-tsc/bin/vue-tsc.js')
+
+const EVERY_SCOPED_SLOT = `<script setup lang="ts">
+import { ref } from 'vue'
+import { EditorToolbar } from '${PACKAGE}/theme'
+import { WysiwygEditor } from '${PACKAGE}/vue'
+
+const body = ref('')
+</script>
+
+<template>
+  <WysiwygEditor v-model="body" label="Body">
+    <template #toolbar="{ editor }">
+      <EditorToolbar :editor="editor">
+        <template #icon="item">{{ item.glyph.toLowerCase() }}</template>
+      </EditorToolbar>
+      <EditorToolbar :editor="editor">
+        <template #button="{ item, label, pressed, disabled, run, attrs }">
+          <button
+            v-bind="attrs"
+            type="button"
+            :title="label.trim()"
+            :aria-pressed="pressed"
+            :aria-disabled="disabled"
+            @click="run()"
+          >
+            {{ item.command }}
+          </button>
+        </template>
+      </EditorToolbar>
+      <output>{{ editor.getHTML().length }}</output>
+    </template>
+  </WysiwygEditor>
+</template>
+`
 
 const THIRD_PARTY_TYPES = `
 declare module 'linkedom' {
@@ -57,11 +101,7 @@ const typeErrors = (snippets: readonly Snippet[]): string[] => {
     noUncheckedIndexedAccess: true,
     skipLibCheck: true,
     noEmit: true,
-    paths: {
-      [PACKAGE]: [resolve(ROOT, 'src/index.ts')],
-      [`${PACKAGE}/theme.css`]: [resolve(ROOT, 'src/theme/theme.css')],
-      [`${PACKAGE}/*`]: [resolve(ROOT, 'src/*/index.ts'), resolve(ROOT, 'src/*.ts')],
-    },
+    paths: SOURCE_PATHS,
   }
   const host = ts.createCompilerHost(options)
   const readFile = host.readFile.bind(host)
@@ -84,6 +124,53 @@ const typeErrors = (snippets: readonly Snippet[]): string[] => {
           `${snippet.name}: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')}`,
       ),
   )
+}
+
+const templateTypeErrors = (components: readonly Snippet[]): string[] => {
+  const directory = mkdtempSync(join(tmpdir(), 'vue-wysiwyg-templates-'))
+  try {
+    const names = new Map(
+      components.map((component, index) => {
+        const file = `Component${String(index)}.vue`
+        writeFileSync(join(directory, file), component.code)
+        return [file, component.name]
+      }),
+    )
+    writeFileSync(
+      join(directory, 'tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: {
+          target: 'ES2022',
+          module: 'ESNext',
+          moduleResolution: 'bundler',
+          lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+          types: ['vite/client'],
+          typeRoots: [resolve(ROOT, 'node_modules')],
+          strict: true,
+          noUncheckedIndexedAccess: true,
+          skipLibCheck: true,
+          noEmit: true,
+          paths: { ...SOURCE_PATHS, vue: [resolve(ROOT, 'node_modules/vue')] },
+        },
+        vueCompilerOptions: { strictTemplates: true },
+        include: ['*.vue'],
+      }),
+    )
+    const { status, stdout, stderr } = spawnSync(
+      process.execPath,
+      [VUE_TSC, '--noEmit', '--pretty', 'false', '-p', 'tsconfig.json'],
+      { cwd: directory, encoding: 'utf8' },
+    )
+    const reported = stdout.split('\n').filter((line) => line.includes(': error TS'))
+    const errors = reported
+      .filter((line) => /^Component\d+\.vue\(/.test(line))
+      .map((line) => line.replace(/^Component\d+\.vue/, (file) => names.get(file) ?? file))
+    return status === 0 || reported.length
+      ? errors
+      : [`vue-tsc exited with ${String(status)}: ${stderr}`]
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
 }
 
 describe('documentation snippets', () => {
@@ -109,5 +196,35 @@ describe('documentation snippets', () => {
         },
       ]),
     ).toEqual([expect.stringMatching(/^broken: Argument of type '"nope"' is not assignable/)])
+  }, 60_000)
+})
+
+describe('component templates in the documentation', () => {
+  const components = DOCUMENTS.flatMap(snippetsOf).filter(({ language }) => language === 'vue')
+
+  it('typecheck with strict templates, slot props included', () => {
+    expect(components.length).toBeGreaterThanOrEqual(4)
+    expect(
+      templateTypeErrors([
+        ...components,
+        { name: 'every scoped slot', language: 'vue', code: EVERY_SCOPED_SLOT },
+      ]),
+    ).toEqual([])
+  }, 60_000)
+
+  it('reports a type error in a template', () => {
+    expect(
+      templateTypeErrors([
+        {
+          name: 'broken',
+          language: 'vue',
+          code: EVERY_SCOPED_SLOT.replace('item.glyph.toLowerCase()', 'item.nope'),
+        },
+      ]),
+    ).toEqual([
+      expect.stringMatching(
+        /^broken\(\d+,\d+\): error TS2339: Property 'nope' does not exist on type 'ToolbarItem'/,
+      ),
+    ])
   }, 60_000)
 })

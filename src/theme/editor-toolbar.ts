@@ -9,6 +9,7 @@ import {
   watchPostEffect,
   type PropType,
   type SlotsType,
+  type VNode,
   type VNodeChild,
 } from 'vue'
 import { keyOf } from '../core/keys.js'
@@ -72,7 +73,10 @@ export const EditorToolbar = defineComponent({
     /** Buttons and their order, defaultToolbarItems when unset */
     items: { type: Array as PropType<readonly ToolbarItem[]>, default: undefined },
   },
-  slots: Object as SlotsType<{ icon?: ToolbarItem; button?: ToolbarButtonSlotProps }>,
+  slots: Object as SlotsType<{
+    icon?: (item: ToolbarItem) => VNode[]
+    button?: (props: ToolbarButtonSlotProps) => VNode[]
+  }>,
   setup(props, { slots }) {
     const labels = computed(() => ({ ...defaultMessages, ...props.messages }))
     const bar = shallowRef<HTMLElement | null>(null)

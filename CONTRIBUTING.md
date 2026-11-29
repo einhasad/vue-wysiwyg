@@ -48,7 +48,8 @@ While working, run only what you touch: `npx vitest run src/__tests__/modules/li
 - **Modules** live in `src/modules/<name>.ts`, export a camelCase factory with the file name (`character-count.ts`
   exports `characterCount`), and are added to the `src/modules/index.ts` barrel and `docs/modules.md`.
 - **Docs**: TypeScript and Vue code blocks in `README.md` and `docs/*.md` are type-checked by
-  `src/__tests__/docs/snippets.test.ts`, so keep them complete and compilable.
+  `src/__tests__/docs/snippets.test.ts`, Vue templates with `vue-tsc` and strict templates, so keep them complete and
+  compilable.
 - **Changelog**: add a line under `[Unreleased]` in `CHANGELOG.md`.
 
 ## Releasing (maintainers)
