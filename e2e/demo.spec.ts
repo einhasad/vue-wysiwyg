@@ -165,7 +165,7 @@ test('dark mode switches the page and the editors', async ({ page }) => {
   await toggle.click()
   const scheme = pressed ? 'light' : 'dark'
   await expect(page.locator('html')).toHaveAttribute('data-theme', scheme)
-  await expect(editors).toHaveCount(2)
+  await expect(editors).toHaveCount(3)
   for (const editor of await editors.all()) {
     await expect(editor).toHaveClass(new RegExp(`\\bvw-${scheme}\\b`))
   }
@@ -252,6 +252,34 @@ test('the custom toolbar marks Undo and Redo aria-disabled from editor.can()', a
   await undo.click()
   await expect(page.getByTestId('restricted-html-output')).not.toContainText(' typed')
   await expect(redo).toHaveAttribute('aria-disabled', 'false')
+})
+
+test('the own-buttons toolbar renders page buttons with one tab stop and the editor state', async ({
+  page,
+}) => {
+  const toolbar = page.getByRole('toolbar', { name: 'Own buttons', exact: true })
+  const buttons = toolbar.getByRole('button')
+  await expect(toolbar.locator('.vw-button')).toHaveCount(0)
+  await expect(buttons).toHaveText(['B', 'I', 'H2', '•', '1.', '↶', '↷'])
+  await expect(toolbar.locator('button.demo-button[tabindex="0"]')).toHaveCount(1)
+  await expect(toolbar.getByRole('button', { name: 'Undo' })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  )
+
+  const textbox = page.getByRole('textbox', { name: 'Own buttons editor' })
+  await textbox.getByText('These buttons').click()
+  await page.keyboard.press('Alt+F10')
+  await expect(toolbar.getByRole('button', { name: 'Bold' })).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  const h2 = toolbar.getByRole('button', { name: 'Heading 2', exact: true })
+  await expect(h2).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(h2).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('own-buttons-html-output')).toContainText('<h2>These buttons')
+  await page.keyboard.press('Escape')
+  await expect(textbox).toBeFocused()
 })
 
 test('the usage snippet sanitizes stored HTML with the schema of the editor modules', async ({

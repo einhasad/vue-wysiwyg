@@ -6,6 +6,7 @@ import {
   toRef,
   useId,
   watchEffect,
+  watchPostEffect,
   type PropType,
   type SlotsType,
   type VNodeChild,
@@ -23,6 +24,15 @@ export interface ToolbarItem {
   readonly level?: HeadingLevel
   readonly arg?: CommandArg
   readonly label?: string
+}
+
+export interface ToolbarButtonSlotProps {
+  readonly item: ToolbarItem
+  readonly label: string
+  readonly pressed: boolean | undefined
+  readonly disabled: boolean
+  readonly run: () => void
+  readonly attrs: Readonly<Record<string, unknown>>
 }
 
 const UNPRESSABLE = ['undo', 'redo']
@@ -55,7 +65,7 @@ export const EditorToolbar = defineComponent({
     /** Buttons and their order, defaultToolbarItems when unset */
     items: { type: Array as PropType<readonly ToolbarItem[]>, default: undefined },
   },
-  slots: Object as SlotsType<{ icon?: ToolbarItem }>,
+  slots: Object as SlotsType<{ icon?: ToolbarItem; button?: ToolbarButtonSlotProps }>,
   setup(props, { slots }) {
     const labels = computed(() => ({ ...defaultMessages, ...props.messages }))
     const bar = shallowRef<HTMLElement | null>(null)
@@ -79,10 +89,22 @@ export const EditorToolbar = defineComponent({
       ]),
     )
 
-    const focusButton = (index: number): void => {
-      const count = items.value.length
-      active.value = (index + count) % count
-      ;(bar.value?.children[active.value] as HTMLElement).focus()
+    const tabStop = (): number => Math.min(active.value, items.value.length - 1)
+
+    const buttonElements = (): HTMLElement[] => [
+      ...(bar.value?.querySelectorAll<HTMLElement>('[data-command]') ?? []),
+    ]
+
+    const focusButton = (index: number, step = 1): void => {
+      const buttons = buttonElements()
+      const count = buttons.length
+      for (let offset = 0; offset < count; offset++) {
+        const button = buttons[(((index + offset * step) % count) + count) % count] as HTMLElement
+        button.focus()
+        if (button.ownerDocument.activeElement === button) {
+          break
+        }
+      }
     }
 
     const run = (editor: Editor, index: number): void => {
@@ -117,7 +139,7 @@ export const EditorToolbar = defineComponent({
           editor.selection.restore(lastPath)
           editor.focus()
         } else {
-          focusButton(target)
+          focusButton(target, key === 'arrowleft' || key === 'end' ? -1 : 1)
         }
       }
     }
@@ -138,7 +160,7 @@ export const EditorToolbar = defineComponent({
             const linkIndex = items.value.findIndex(({ command }) => command === 'link')
             if (key === 'Alt-f10' && items.value.length) {
               event?.preventDefault()
-              focusButton(active.value)
+              focusButton(tabStop())
             } else if (key === 'Mod-k' && linkIndex >= 0) {
               event?.preventDefault()
               run(editor, linkIndex)
@@ -153,9 +175,17 @@ export const EditorToolbar = defineComponent({
       }
     })
 
+    watchPostEffect(() => {
+      const buttons = buttonElements()
+      const focusable = buttons.findIndex((button) => !button.matches(':disabled'))
+      if (state.value && focusable >= 0 && buttons[tabStop()]?.matches(':disabled')) {
+        active.value = focusable
+      }
+    })
+
     return (): VNodeChild => {
       const editor = props.editor
-      const tabStop = Math.min(active.value, items.value.length - 1)
+      const stop = tabStop()
       return (
         editor &&
         h('div', { class: 'vw-toolbar' }, [
@@ -175,32 +205,50 @@ export const EditorToolbar = defineComponent({
                 (
                   (labels.value as Partial<Record<string, string>>)[item.command] ?? item.command
                 ).replace('{level}', String(argOf(item)))
-              return h(
-                'button',
-                {
-                  type: 'button',
-                  class: 'vw-button',
-                  tabindex: index === tabStop ? 0 : -1,
-                  title: label,
-                  'aria-label': label,
-                  'aria-pressed': state.value?.[index]?.[0],
-                  'aria-disabled': !state.value?.[index]?.[1],
-                  'data-glyph': item.glyph,
-                  'data-command': item.command,
-                  'data-level': item.level,
-                  'data-arg': item.arg ?? undefined,
-                  onMousedown: (event: MouseEvent) => {
-                    event.preventDefault()
-                  },
-                  onFocus: () => {
-                    active.value = index
-                  },
-                  onClick: () => {
-                    run(editor, index)
-                  },
+              const pressed = state.value?.[index]?.[0]
+              const disabled = !state.value?.[index]?.[1]
+              const named = {
+                tabindex: index === stop ? 0 : -1,
+                title: label,
+                'aria-label': label,
+                'aria-pressed': pressed,
+                'aria-disabled': disabled,
+              }
+              const hooks = {
+                'data-command': item.command,
+                'data-level': item.level,
+                'data-arg': item.arg ?? undefined,
+                onMousedown: (event: MouseEvent) => {
+                  event.preventDefault()
                 },
-                slots.icon?.(item),
-              )
+                onFocus: () => {
+                  active.value = index
+                },
+              }
+              const runItem = (): void => {
+                run(editor, index)
+              }
+              return slots.button
+                ? slots.button({
+                    item,
+                    label,
+                    pressed,
+                    disabled,
+                    run: runItem,
+                    attrs: { ...named, ...hooks },
+                  })
+                : h(
+                    'button',
+                    {
+                      type: 'button',
+                      class: 'vw-button',
+                      ...named,
+                      'data-glyph': item.glyph,
+                      ...hooks,
+                      onClick: runItem,
+                    },
+                    slots.icon?.(item),
+                  )
             }),
           ),
           linkOpen.value &&

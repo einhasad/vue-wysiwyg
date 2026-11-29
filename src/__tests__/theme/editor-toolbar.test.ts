@@ -10,7 +10,12 @@ import { italic } from '../../modules/italic.js'
 import { link } from '../../modules/link.js'
 import { lists } from '../../modules/lists.js'
 import { underline } from '../../modules/underline.js'
-import { defaultToolbarItems, EditorToolbar, type ToolbarItem } from '../../theme/editor-toolbar.js'
+import {
+  defaultToolbarItems,
+  EditorToolbar,
+  type ToolbarButtonSlotProps,
+  type ToolbarItem,
+} from '../../theme/editor-toolbar.js'
 import type { EditorMessages } from '../../theme/messages.js'
 import { dispatch, keyDown, select } from '../core/helpers.js'
 
@@ -290,6 +295,259 @@ describe('EditorToolbar', () => {
       await wrapper.setProps({ items: defaultToolbarItems.slice(0, 2) })
       expect(buttons(wrapper).map((element) => element.tabIndex)).toEqual([-1, 0])
     })
+  })
+
+  describe('button slot', () => {
+    type ButtonSlotProps = ToolbarButtonSlotProps
+
+    const mountSlot = (
+      render: (props: ButtonSlotProps) => ReturnType<typeof h>,
+      content = '<p>abc</p>',
+      modules: Module[] = ALL_MODULES(),
+    ): { editor: Editor; wrapper: Toolbar; calls: ButtonSlotProps[] } => {
+      const element = document.body.appendChild(document.createElement('div'))
+      const editor = createEditor({ element, content, modules })
+      const calls: ButtonSlotProps[] = []
+      const wrapper = mount(EditorToolbar, {
+        props: { editor },
+        slots: {
+          button: (props?: ButtonSlotProps) => {
+            calls.push(props as ButtonSlotProps)
+            return render(props as ButtonSlotProps)
+          },
+        },
+        attachTo: document.body,
+      })
+      return { editor, wrapper, calls }
+    }
+
+    const hostButton = ({ attrs, label, run, pressed }: ButtonSlotProps): ReturnType<typeof h> =>
+      h('span', { class: 'host-wrap' }, [
+        h(
+          'button',
+          { ...attrs, type: 'button', class: ['host', { on: pressed }], onClick: run },
+          label,
+        ),
+      ])
+
+    const nativeDisabled = (props: ButtonSlotProps): ReturnType<typeof h> =>
+      h(
+        'button',
+        { ...props.attrs, type: 'button', disabled: props.disabled, onClick: props.run },
+        props.label,
+      )
+
+    const hosts = (wrapper: Toolbar): HTMLButtonElement[] =>
+      wrapper.findAll<HTMLButtonElement>('[role=toolbar] button').map(({ element }) => element)
+    const host = (wrapper: Toolbar, label: string): HTMLButtonElement =>
+      wrapper.get<HTMLButtonElement>(`[role=toolbar] button[aria-label="${label}"]`).element
+    const tabStops = (wrapper: Toolbar): (string | null)[] =>
+      hosts(wrapper)
+        .filter((element) => element.tabIndex === 0)
+        .map((element) => element.getAttribute('aria-label'))
+
+    it('renders the host element for every item instead of the library button', () => {
+      const { wrapper, calls } = mountSlot(hostButton)
+      expect(wrapper.findAll('.vw-button')).toHaveLength(0)
+      expect(hosts(wrapper).map((element) => element.textContent)).toEqual([
+        'Bold',
+        'Italic',
+        'Underline',
+        'Heading 2',
+        'Heading 3',
+        'Bulleted list',
+        'Numbered list',
+        'Link',
+        'Undo',
+        'Redo',
+      ])
+      expect(wrapper.findAll('.host-wrap')).toHaveLength(10)
+      const heading = calls.find(({ item }) => item.level === 3) as ButtonSlotProps
+      expect(heading.item).toEqual({ command: 'heading', glyph: 'H3', level: 3 })
+      expect(heading.label).toBe('Heading 3')
+      expect(wrapper.get('[role=toolbar]').attributes('aria-controls')).toBe(
+        (wrapper.props('editor') as Editor).root.id,
+      )
+    })
+
+    it('gives the host the accessible state as attrs, without a click handler', () => {
+      const { wrapper, calls } = mountSlot(hostButton)
+      const bold = host(wrapper, 'Bold')
+      expect(bold.title).toBe('Bold')
+      expect(bold.getAttribute('aria-pressed')).toBe('false')
+      expect(bold.getAttribute('aria-disabled')).toBe('false')
+      expect(bold.dataset['command']).toBe('bold')
+      expect(host(wrapper, 'Heading 2').dataset['level']).toBe('2')
+      expect(host(wrapper, 'Undo').hasAttribute('aria-pressed')).toBe(false)
+      expect(host(wrapper, 'Undo').getAttribute('aria-disabled')).toBe('true')
+      const attrs = (calls[0] as ButtonSlotProps).attrs
+      expect(Object.keys(attrs).sort()).toEqual([
+        'aria-disabled',
+        'aria-label',
+        'aria-pressed',
+        'data-arg',
+        'data-command',
+        'data-level',
+        'onFocus',
+        'onMousedown',
+        'tabindex',
+        'title',
+      ])
+    })
+
+    it('passes pressed and disabled as booleans that follow the editor', async () => {
+      const { editor, wrapper, calls } = mountSlot(hostButton, '<p><strong>ab</strong>cd</p>')
+      const last = (command: string): ButtonSlotProps =>
+        [...calls].reverse().find(({ item }) => item.command === command) as ButtonSlotProps
+      expect([last('bold').pressed, last('bold').disabled]).toEqual([false, false])
+      expect([last('undo').pressed, last('undo').disabled]).toEqual([undefined, true])
+      select(editor.root.querySelector('strong')?.firstChild as Text, 1)
+      await selectionChange()
+      expect(last('bold').pressed).toBe(true)
+      expect(host(wrapper, 'Bold').classList.contains('on')).toBe(true)
+      editor.setReadonly(true)
+      await nextTick()
+      expect(last('bold').disabled).toBe(true)
+    })
+
+    it('runs the command once through run, restores the selection and keeps it on mousedown', async () => {
+      const { editor, wrapper } = mountSlot(hostButton)
+      selectText(editor, 0, 2)
+      await selectionChange()
+      expect(dispatch(host(wrapper, 'Bold'), 'mousedown').defaultPrevented).toBe(true)
+      document.getSelection()?.removeAllRanges()
+      host(wrapper, 'Bold').click()
+      await nextTick()
+      expect(editor.getHTML()).toBe('<p><strong>ab</strong>c</p>')
+      host(wrapper, 'Heading 3').click()
+      expect(editor.getHTML()).toBe('<h3><strong>ab</strong>c</h3>')
+    })
+
+    it('ignores run for a disabled command', () => {
+      const { editor, calls } = mountSlot(hostButton)
+      editor.setReadonly(true)
+      selectText(editor, 0, 2)
+      ;(calls.find(({ item }) => item.command === 'bold') as ButtonSlotProps).run()
+      expect(editor.getHTML()).toBe('<p>abc</p>')
+    })
+
+    it('opens the link popover from run of the link item', async () => {
+      const { editor, wrapper } = mountSlot(hostButton)
+      selectText(editor, 0, 2)
+      host(wrapper, 'Link').click()
+      await nextTick()
+      expect(wrapper.find('.vw-link-popover').exists()).toBe(true)
+    })
+
+    it('keeps one tab stop over wrapped host buttons and moves it with arrows, Home and End', async () => {
+      const { wrapper } = mountSlot(hostButton)
+      expect(tabStops(wrapper)).toEqual(['Bold'])
+      host(wrapper, 'Bold').focus()
+      const moves: [string, string][] = [
+        ['ArrowRight', 'Italic'],
+        ['ArrowLeft', 'Bold'],
+        ['ArrowLeft', 'Redo'],
+        ['ArrowRight', 'Bold'],
+        ['End', 'Redo'],
+        ['Home', 'Bold'],
+      ]
+      for (const [key, label] of moves) {
+        expect(pressOn(document.activeElement as Element, key).defaultPrevented).toBe(true)
+        await nextTick()
+        expect(document.activeElement).toBe(host(wrapper, label))
+        expect(tabStops(wrapper)).toEqual([label])
+      }
+    })
+
+    it('focuses the host button on Alt+F10 and returns to the editor on Escape', async () => {
+      const { editor, wrapper } = mountSlot(hostButton)
+      host(wrapper, 'Italic').focus()
+      await nextTick()
+      ;(document.activeElement as HTMLElement).blur()
+      const text = selectText(editor, 1, 2)
+      expect(keyDown(editor, { key: 'F10', altKey: true }).defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(host(wrapper, 'Italic'))
+      const focus = vi.spyOn(editor, 'focus')
+      expect(pressOn(host(wrapper, 'Italic'), 'Escape').defaultPrevented).toBe(true)
+      expect(focus).toHaveBeenCalledOnce()
+      const range = editor.selection.range() as Range
+      expect([range.startContainer, range.startOffset, range.endOffset]).toEqual([text, 1, 2])
+    })
+
+    it('skips natively disabled host buttons with the arrow keys', async () => {
+      const { wrapper } = mountSlot(nativeDisabled)
+      expect(host(wrapper, 'Undo').disabled).toBe(true)
+      expect(host(wrapper, 'Redo').disabled).toBe(true)
+      host(wrapper, 'Link').focus()
+      pressOn(host(wrapper, 'Link'), 'ArrowRight')
+      await nextTick()
+      expect(document.activeElement).toBe(host(wrapper, 'Bold'))
+      pressOn(host(wrapper, 'Bold'), 'ArrowLeft')
+      await nextTick()
+      expect(document.activeElement).toBe(host(wrapper, 'Link'))
+      pressOn(host(wrapper, 'Link'), 'End')
+      await nextTick()
+      expect(document.activeElement).toBe(host(wrapper, 'Link'))
+    })
+
+    it('never leaves the tab stop on a disabled item', async () => {
+      const { editor, wrapper } = mountSlot(nativeDisabled, '<p>abc</p>', [bold(), history()])
+      selectText(editor, 0, 2)
+      host(wrapper, 'Bold').click()
+      await nextTick()
+      host(wrapper, 'Undo').focus()
+      await nextTick()
+      expect(tabStops(wrapper)).toEqual(['Undo'])
+      host(wrapper, 'Undo').click()
+      await nextTick()
+      expect(host(wrapper, 'Undo').disabled).toBe(true)
+      expect(tabStops(wrapper)).toEqual(['Bold'])
+    })
+
+    it('starts the tab stop on the first host button that is not natively disabled', async () => {
+      const element = document.body.appendChild(document.createElement('div'))
+      const editor = createEditor({ element, content: '<p>abc</p>', modules: ALL_MODULES() })
+      const wrapper = mount(EditorToolbar, {
+        props: {
+          editor,
+          items: [
+            { command: 'undo', glyph: '↶' },
+            { command: 'redo', glyph: '↷' },
+            { command: 'italic', glyph: 'I' },
+            { command: 'bold', glyph: 'B' },
+          ],
+        },
+        slots: { button: (props?: ButtonSlotProps) => nativeDisabled(props as ButtonSlotProps) },
+        attachTo: document.body,
+      })
+      await nextTick()
+      expect(tabStops(wrapper)).toEqual(['Italic'])
+    })
+
+    it('leaves the tab stop alone when every host button is natively disabled', async () => {
+      const { editor, wrapper } = mountSlot(nativeDisabled)
+      host(wrapper, 'Italic').focus()
+      editor.setReadonly(true)
+      await nextTick()
+      expect(hosts(wrapper).every((element) => element.disabled)).toBe(true)
+      expect(tabStops(wrapper)).toEqual(['Italic'])
+    })
+
+    it('keeps the tab stop on the active item when every item is disabled', async () => {
+      const { editor, wrapper } = mountSlot(hostButton)
+      host(wrapper, 'Italic').focus()
+      editor.setReadonly(true)
+      await nextTick()
+      expect(tabStops(wrapper)).toEqual(['Italic'])
+    })
+  })
+
+  it('renders the same button markup as before when no button slot is given', () => {
+    const { wrapper } = mountToolbar('<p>abc</p>', [bold(), heading({ levels: [2] })])
+    expect(wrapper.get('[role=toolbar]').element.innerHTML).toBe(
+      '<button type="button" class="vw-button" tabindex="0" title="Bold" aria-label="Bold" aria-pressed="false" aria-disabled="false" data-glyph="B" data-command="bold"></button>' +
+        '<button type="button" class="vw-button" tabindex="-1" title="Heading 2" aria-label="Heading 2" aria-pressed="false" aria-disabled="false" data-glyph="H2" data-command="heading" data-level="2"></button>',
+    )
   })
 
   it('links the toolbar to the editor root id and keeps an existing id', () => {

@@ -1,6 +1,6 @@
 import { createApp, defineComponent, h, ref } from 'vue'
 import type { Editor, Module } from '../../src/index.js'
-import { EditorToolbar } from '../../src/theme/index.js'
+import { EditorToolbar, type ToolbarButtonSlotProps } from '../../src/theme/index.js'
 import '../../src/theme/theme.css'
 import { WysiwygEditor } from '../../src/vue/index.js'
 
@@ -27,6 +27,28 @@ const modules = await Promise.all(
   }),
 )
 
+const hostButtons = params.get('buttons')
+
+const hostButton = ({
+  attrs,
+  label,
+  disabled,
+  run,
+}: ToolbarButtonSlotProps): ReturnType<typeof h> =>
+  h('span', { class: 'host-wrap' }, [
+    h(
+      'button',
+      {
+        ...attrs,
+        type: 'button',
+        class: 'host-button',
+        disabled: hostButtons === 'native' && disabled,
+        onClick: run,
+      },
+      label,
+    ),
+  ])
+
 const App = defineComponent({
   setup() {
     const model = ref(params.get('content') ?? '')
@@ -50,7 +72,10 @@ const App = defineComponent({
             }
           },
         },
-        { toolbar: ({ editor }: { editor: Editor }) => h(EditorToolbar, { editor }) },
+        {
+          toolbar: ({ editor }: { editor: Editor }) =>
+            h(EditorToolbar, { editor }, hostButtons ? { button: hostButton } : {}),
+        },
       ),
       h('pre', { id: 'model' }, model.value),
     ]

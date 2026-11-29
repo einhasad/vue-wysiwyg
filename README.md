@@ -391,6 +391,59 @@ export const items: readonly ToolbarItem[] = [
 
 Pass them with `<EditorToolbar :editor="editor" :items="items" />`.
 
+#### Your own button element: the `#button` slot
+
+By default every item is a `<button class="vw-button">`. With the `#button` scoped slot you render the button of your
+design system instead, and the toolbar keeps doing the rest: item state, one tab stop with ArrowLeft, ArrowRight, Home
+and End, Alt+F10 from the editor, Escape back to it, `aria-controls`, the link popover and restoring the editor
+selection before a command runs.
+
+```vue
+<script setup lang="ts">
+import type { Editor } from '@einhasad-vue/vue-wysiwyg'
+import { EditorToolbar } from '@einhasad-vue/vue-wysiwyg/theme'
+
+defineProps<{ editor: Editor | null }>()
+</script>
+
+<template>
+  <EditorToolbar :editor="editor">
+    <template #button="{ item, pressed, disabled, run, attrs }">
+      <button
+        v-bind="attrs"
+        type="button"
+        :class="['my-button', { 'my-button--on': pressed, 'my-button--off': disabled }]"
+        @click="run"
+      >
+        {{ item.glyph }}
+      </button>
+    </template>
+  </EditorToolbar>
+</template>
+```
+
+Slot props (type `ToolbarButtonSlotProps` from `./theme`):
+
+| Prop       | Type                   | Meaning                                                                   |
+| ---------- | ---------------------- | ------------------------------------------------------------------------- |
+| `item`     | `ToolbarItem`          | the item of this button                                                   |
+| `label`    | `string`               | its accessible name (from `item.label` or `messages`)                     |
+| `pressed`  | `boolean \| undefined` | whether the selection has the format; `undefined` for `undo` and `redo`   |
+| `disabled` | `boolean`              | `!editor.can(command)`                                                    |
+| `run`      | `() => void`           | runs the command (or opens the link popover); does nothing while disabled |
+| `attrs`    | `Record<string, …>`    | bind it on the focusable element with `v-bind`                            |
+
+`attrs` holds `tabindex`, `title`, `aria-label`, `aria-pressed`, `aria-disabled`, `data-command`, `data-level`,
+`data-arg` and the `mousedown` and `focus` listeners that keep the editor selection and move the tab stop. It has no
+click listener: call `run` from your own click event, so a command never runs twice.
+
+- Bind `attrs` on the element that takes focus (the `<button>`, or a component whose root is the button). The toolbar
+  finds its buttons by `data-command`, so a wrapper around the button is fine.
+- Keep a disabled button focusable, as the default buttons are (`aria-disabled` is in `attrs`), so keyboard users can
+  still reach and read it. If your component sets the native `disabled` attribute instead, the arrow keys skip that
+  button and the tab stop moves to the first button that is not disabled.
+- The `#icon` slot is not rendered when `#button` is given; draw the icon inside your button.
+
 `LinkPopover` from `./theme` is the link form `EditorToolbar` opens, for use in a toolbar of your own: props `editor`
 and `messages` (a complete `EditorMessages`, such as `defaultMessages`), and a `close` event after apply, remove or
 cancel. Render it while the selection to link is in the editor; it saves that selection when it is created.
@@ -402,7 +455,8 @@ cancel. Render it while the selection to link is in the editor; it saves that se
   keeps `tabindex="0"`, so it can still be reached with Tab to read and copy.
 - `EditorToolbar` follows the WAI-ARIA toolbar pattern: one tab stop, roving `tabindex`, ArrowLeft, ArrowRight, Home
   and End, `aria-pressed` and `aria-disabled` from the editor state, and `aria-controls` pointing to the editor.
-  Alt+F10 in the editor moves focus to the toolbar and Escape returns it; there is no keyboard trap.
+  Alt+F10 in the editor moves focus to the toolbar and Escape returns it; there is no keyboard trap. Buttons rendered
+  through the `#button` slot keep all of it.
 - The link popover (`Mod-k` or the link button) is a labelled group; its URL field has a `for`/`id` label. An unsafe
   URL is reported with `aria-invalid` and a described error message. A URL inserted at a collapsed caret is linked and
   the caret is placed after the new link.

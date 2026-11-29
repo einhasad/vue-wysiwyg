@@ -1,6 +1,7 @@
 import { computed, defineComponent, h, shallowRef, watchEffect } from 'vue'
 import { version } from '../package.json'
 import coreSizeLimits from '../size/core.json'
+import { CustomButtonDemo } from './custom-button-demo.js'
 import { FullEditorDemo } from './full-editor-demo.js'
 import { RestrictedEditorDemo } from './restricted-editor-demo.js'
 import USAGE from './usage-example.ts?raw'
@@ -56,6 +57,7 @@ export const DemoApp = defineComponent({
       h('main', { class: 'demo-main' }, [
         h(FullEditorDemo, { themeClass: themeClass.value }),
         h(RestrictedEditorDemo, { themeClass: themeClass.value }),
+        h(CustomButtonDemo, { themeClass: themeClass.value }),
         h('section', { class: 'demo-section', 'aria-labelledby': 'usage-title' }, [
           h('h2', { id: 'usage-title' }, 'Usage'),
           h('pre', { class: 'demo-code' }, h('code', 'npm install @einhasad-vue/vue-wysiwyg')),

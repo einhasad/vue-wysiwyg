@@ -78,6 +78,72 @@ test.describe('toolbar', () => {
     await expect(toolbar(page).locator('[data-level]')).toHaveCount(2)
   })
 
+  test.describe('button slot', () => {
+    const hostTool = (page: Page, name: string): Locator =>
+      toolbar(page)
+        .locator('button.host-button')
+        .and(page.getByRole('button', { name, exact: true }))
+
+    test('host buttons keep the roving tab stop, Alt+F10, Escape and the selection', async ({
+      page,
+    }) => {
+      await open(page, '<p>hello world</p>', { extra: '&buttons=host' })
+      await expect(toolbar(page).locator('.vw-button')).toHaveCount(0)
+      await expect(toolbar(page).locator('button.host-button')).toHaveCount(10)
+      await expect(toolbar(page)).toHaveAttribute('aria-controls', /.+/)
+      await page.locator('#before').focus()
+      await page.keyboard.press('Tab')
+      await expect(hostTool(page, 'Bold')).toBeFocused()
+      await page.keyboard.press('ArrowRight')
+      await expect(hostTool(page, 'Italic')).toBeFocused()
+      await page.keyboard.press('End')
+      await expect(hostTool(page, 'Redo')).toBeFocused()
+      await page.keyboard.press('Home')
+      await expect(hostTool(page, 'Bold')).toBeFocused()
+      await page.keyboard.press('Tab')
+      await expect(editorBox(page)).toBeFocused()
+
+      await selectText(page, 'p', 0, 5)
+      await page.keyboard.press('Alt+F10')
+      await expect(hostTool(page, 'Bold')).toBeFocused()
+      await page.keyboard.press('Enter')
+      expect(await html(page)).toBe('<p><strong>hello</strong> world</p>')
+      await expect(hostTool(page, 'Bold')).toHaveAttribute('aria-pressed', 'true')
+      await page.keyboard.press('Escape')
+      await expect(editorBox(page)).toBeFocused()
+
+      await selectText(page, 'strong', 0, 5)
+      await hostTool(page, 'Italic').click()
+      expect(await html(page)).toBe('<p><strong><em>hello</em></strong> world</p>')
+      await expect(editorBox(page)).toBeFocused()
+    })
+
+    test('natively disabled host buttons are skipped and never hold the tab stop', async ({
+      page,
+    }) => {
+      await open(page, '<p>hello world</p>', { extra: '&buttons=native' })
+      await expect(hostTool(page, 'Undo')).toBeDisabled()
+      await expect(hostTool(page, 'Redo')).toBeDisabled()
+      await page.locator('#before').focus()
+      await page.keyboard.press('Tab')
+      await expect(hostTool(page, 'Bold')).toBeFocused()
+      await page.keyboard.press('ArrowLeft')
+      await expect(hostTool(page, 'Link')).toBeFocused()
+      await page.keyboard.press('ArrowRight')
+      await expect(hostTool(page, 'Bold')).toBeFocused()
+
+      await selectText(page, 'p', 0, 5)
+      await hostTool(page, 'Bold').click()
+      await expect(hostTool(page, 'Undo')).toBeEnabled()
+      await hostTool(page, 'Undo').focus()
+      await page.keyboard.press('Enter')
+      expect(await html(page)).toBe('<p>hello world</p>')
+      await expect(hostTool(page, 'Undo')).toBeDisabled()
+      await expect(toolbar(page).locator('button[tabindex="0"]')).toHaveCount(1)
+      await expect(toolbar(page).locator('button[tabindex="0"]:disabled')).toHaveCount(0)
+    })
+  })
+
   test('Tab reaches the toolbar once, arrows Home and End move inside it', async ({ page }) => {
     await open(page)
     await page.locator('#before').focus()

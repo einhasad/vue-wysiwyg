@@ -123,7 +123,8 @@ a {
   background: var(--demo-pressed);
 }
 
-.demo-button:disabled {
+.demo-button:disabled,
+.demo-button[aria-disabled='true'] {
   opacity: 0.5;
   cursor: default;
 }
