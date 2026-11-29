@@ -286,9 +286,10 @@ Not part of `starterKit`. No options.
 - Use the same modules for `createSchema(modules)` where you render the stored HTML, or the alignment is removed there.
   A Content Security Policy without `'unsafe-inline'` for style attributes blocks inline alignment, in the editor and
   on the page that renders the HTML.
-- A heading or list command keeps the alignment of the block it changes. `clearFormat` does not remove it. Enter in an
-  aligned paragraph or list item makes the next one with the same alignment; the paragraph that Enter starts after a
-  heading has none.
+- A heading or list command keeps the alignment of the block it changes. `clearFormat` does not remove it.
+- Enter inside an aligned paragraph, heading or list item keeps the alignment on both parts, and Enter at the end of an
+  aligned paragraph or list item gives it to the new one. Enter at the end of an aligned heading starts a paragraph
+  without alignment.
 - With `markdownFormat` the alignment is shown in the editor but is not part of the Markdown value.
 - No keys. `EditorToolbar` shows four buttons after the indent buttons; `theme.css` draws their icons, also in
   forced-colors mode.

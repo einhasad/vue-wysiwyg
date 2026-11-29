@@ -278,6 +278,9 @@ the same:
   sanitizer keeps, and only with a schema that contains the module (`createSchema([...modules, textAlign()])` or
   `editor.schema`); without it every `style` attribute is dropped. A Content Security Policy that forbids inline style
   attributes (`style-src` without `'unsafe-inline'`) also blocks this alignment where you render the HTML.
+  Enter inside an aligned paragraph, heading or list item keeps the alignment on both parts, and Enter at the end of
+  an aligned paragraph or list item gives it to the new one. Enter at the end of an aligned heading starts a paragraph
+  without alignment, so the text under a centered heading is centered only when the user aligns it.
 - **Empty lines** can keep the mark the caret had (`<p><strong><br></strong></p>`): the editor uses it to keep bold on
   after Enter. It renders as an empty line.
 

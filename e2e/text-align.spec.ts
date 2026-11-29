@@ -23,13 +23,18 @@ const tool = (page: Page, name: string): Locator =>
   page.getByRole('toolbar', { name: 'Formatting' }).getByRole('button', { name, exact: true })
 const html = async (page: Page): Promise<string> => page.evaluate(() => window.editor.getHTML())
 const model = (page: Page): Locator => page.locator('#model')
-const caretAtEnd = async (page: Page, selector: string): Promise<void> => {
+const caretAt = async (page: Page, selector: string, offset: number): Promise<void> => {
   await editorBox(page).focus()
-  await page.evaluate((target) => {
-    const text = window.editor.root.querySelector(target)?.firstChild as Text
-    document.getSelection()?.collapse(text, text.length)
-  }, selector)
+  await page.evaluate(
+    ({ target, position }) => {
+      const text = window.editor.root.querySelector(target)?.firstChild as Text
+      document.getSelection()?.collapse(text, Math.min(position, text.length))
+    },
+    { target: selector, position: offset },
+  )
 }
+const caretAtEnd = async (page: Page, selector: string): Promise<void> =>
+  caretAt(page, selector, Number.MAX_SAFE_INTEGER)
 
 test.describe('stored alignment', () => {
   test('the stored TinyMCE payload keeps its alignment through load, edit and save', async ({
@@ -112,6 +117,33 @@ test.describe('alignment buttons', () => {
       '<ul><li style="text-align:right">one</li><li style="text-align:right">two</li></ul>',
     )
     await expect(tool(page, 'Align right')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('Enter in the middle of an aligned paragraph, heading or list item keeps the alignment on both parts', async ({
+    page,
+  }) => {
+    for (const [selector, content, split] of [
+      [
+        'p',
+        '<p style="text-align:center">onetwo</p>',
+        '<p style="text-align:center">one</p><p style="text-align:center">two</p>',
+      ],
+      [
+        'h2',
+        '<h2 style="text-align:center">onetwo</h2>',
+        '<h2 style="text-align:center">one</h2><h2 style="text-align:center">two</h2>',
+      ],
+      [
+        'li',
+        '<ul><li style="text-align:center">onetwo</li></ul>',
+        '<ul><li style="text-align:center">one</li><li style="text-align:center">two</li></ul>',
+      ],
+    ] as const) {
+      await open(page, content)
+      await caretAt(page, selector, 3)
+      await page.keyboard.press('Enter')
+      expect(await html(page)).toBe(split)
+    }
   })
 
   test('Enter at the end of an aligned heading starts a paragraph without alignment', async ({
