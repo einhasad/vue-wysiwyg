@@ -107,9 +107,10 @@ export const cleanPastedHTML = (html: string, editor: Editor): string => {
   if (editor.schema.tags.has('li')) {
     convertWordLists(body)
   }
-  for (const node of body.querySelectorAll(
-    `${WORD_LIST_MARKER},.Apple-interchange-newline,o\\:p`,
-  )) {
+  for (const node of [
+    ...body.querySelectorAll(`${WORD_LIST_MARKER},.Apple-interchange-newline`),
+    ...body.getElementsByTagName('o:p'),
+  ]) {
     node.remove()
   }
   convertTables(body)
